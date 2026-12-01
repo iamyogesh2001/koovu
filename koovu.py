@@ -57,7 +57,9 @@ from AppKit import (NSApplication, NSPanel, NSView, NSColor, NSBezierPath,
                     NSStatusWindowLevel,
                     NSWindowCollectionBehaviorCanJoinAllSpaces,
                     NSWindowCollectionBehaviorStationary,
-                    NSWindowCollectionBehaviorTransient)
+                    NSWindowCollectionBehaviorTransient,
+                    NSRunningApplication,
+                    NSApplicationActivateIgnoringOtherApps)
 
 APP_NAME = "Koovu"
 if getattr(sys, "frozen", False):
@@ -220,21 +222,147 @@ def _ax_backspace(n):
     return False
 
 
+# App that had the cursor when dictation stopped. Electron apps (Cursor,
+# Chrome, Slack) ignore Accessibility inserts, so we paste into this pid.
+_target = {"pid": None, "name": ""}
+
+
+def remember_target_app():
+    """Remember the frontmost app so the transcript is pasted there."""
+    try:
+        from AppKit import NSWorkspace
+        app = NSWorkspace.sharedWorkspace().frontmostApplication()
+        if app is None:
+            return
+        name = str(app.localizedName() or "")
+        if name in ("Koovu", "Python", "python3"):
+            return
+        _target["pid"] = int(app.processIdentifier())
+        _target["name"] = name
+        log(f"target app: {name} pid={_target['pid']}")
+    except Exception as e:
+        log(f"remember target failed: {e}")
+
+
+def _activate_target():
+    pid = _target.get("pid")
+    if not pid:
+        return
+    try:
+        app = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid)
+        if app is not None:
+            app.activateWithOptions_(NSApplicationActivateIgnoringOtherApps)
+            time.sleep(0.06)
+    except Exception as e:
+        log(f"activate target failed: {e}")
+
+
+def _ax_insert_selected(text):
+    """Insert by replacing the current selection. Works when AXValue does not."""
+    el = _ax_focused()
+    if not el:
+        return False
+    start, length = _ax_range(el)
+    ax_range = AXValueCreate(kAXValueCFRangeType, CFRangeMake(int(start), int(length)))
+    AXUIElementSetAttributeValue(el, _AX_SEL_RANGE, ax_range)
+    return AXUIElementSetAttributeValue(el, _AX_SEL_TEXT, text) == 0
+
+
+def _ax_insert_verified(text):
+    """Write through Accessibility only when we can read the text back."""
+    el = _ax_focused()
+    if not el:
+        return False
+    before = _ax_get(el, _AX_VALUE)
+    if before is None:
+        return False
+    if not _ax_insert_at_cursor(text) and not _ax_insert_selected(text):
+        return False
+    after = _ax_get(el, _AX_VALUE)
+    return after is not None and text in str(after)
+
+
+def _cmd_v_events():
+    from Quartz import (CGEventCreateKeyboardEvent, CGEventSetFlags,
+                        kCGEventFlagMaskCommand)
+    events = []
+    for down in (True, False):
+        ev = CGEventCreateKeyboardEvent(None, 9, down)  # ANSI V
+        CGEventSetFlags(ev, kCGEventFlagMaskCommand)
+        events.append(ev)
+    return events
+
+
 def _paste_via_cgevent():
     """Simulate Cmd+V via Quartz — needs Accessibility, not Automation."""
     try:
-        from Quartz import (CGEventCreateKeyboardEvent, CGEventPost,
-                            CGEventSetFlags, kCGEventFlagMaskCommand,
-                            kCGHIDEventTap)
-        key_v = 9
-        for down in (True, False):
-            ev = CGEventCreateKeyboardEvent(None, key_v, down)
-            CGEventSetFlags(ev, kCGEventFlagMaskCommand)
+        from Quartz import CGEventPost, kCGHIDEventTap
+        for ev in _cmd_v_events():
             CGEventPost(kCGHIDEventTap, ev)
+            time.sleep(0.02)
         return True
     except Exception as e:
         print(f"[koovu] CGEvent paste failed: {e}")
         return False
+
+
+def _paste_via_pid(pid):
+    """Cmd+V delivered to one app. This is what lands in Cursor and Chrome."""
+    try:
+        from Quartz import CGEventPostToPid
+        for ev in _cmd_v_events():
+            CGEventPostToPid(int(pid), ev)
+            time.sleep(0.02)
+        return True
+    except Exception as e:
+        print(f"[koovu] paste-to-pid failed: {e}")
+        return False
+
+
+def _paste_via_system_events():
+    try:
+        r = subprocess.run(
+            ["osascript", "-e",
+             'tell application "System Events" to keystroke "v" using command down'],
+            capture_output=True, text=True, timeout=4)
+        return r.returncode == 0
+    except Exception as e:
+        print(f"[koovu] system events paste failed: {e}")
+        return False
+
+
+def _restore_clipboard_later(old):
+    if old is None:
+        return
+
+    def restore():
+        time.sleep(1.2)
+        subprocess.run(["pbcopy"], input=old, text=True)
+
+    threading.Thread(target=restore, daemon=True).start()
+
+
+def _clipboard_and_paste():
+    try:
+        old = subprocess.run(["pbpaste"], capture_output=True, text=True,
+                             timeout=3).stdout
+    except Exception:
+        old = None
+    time.sleep(0.05)
+    pid = _target.get("pid")
+    if pid and _paste_via_pid(pid):
+        log(f"paste: cmd-v → {_target.get('name') or pid}")
+        _restore_clipboard_later(old)
+        return True
+    if _paste_via_cgevent():
+        log("paste: cmd-v")
+        _restore_clipboard_later(old)
+        return True
+    if _paste_via_system_events():
+        log("paste: system events")
+        _restore_clipboard_later(old)
+        return True
+    return False
 
 
 def type_live(text):
@@ -276,51 +404,58 @@ def _ax_replace_instant(n, text):
 
 
 def replace_typed_text(n, text):
-    """Replace last n typed characters instantly (AX first, no AppleScript)."""
+    """Replace last n typed characters instantly (AX first, then paste)."""
     if n <= 0 and not text:
         return
     if n > 0 and _ax_replace_instant(n, text):
         return
-    if n <= 0 and text and _ax_insert_at_cursor(text):
+    if n <= 0 and text and _ax_insert_verified(text):
         return
-    try:
-        old = subprocess.run(["pbpaste"], capture_output=True, text=True,
-                             timeout=3).stdout
-    except Exception:
-        old = None
     subprocess.run(["pbcopy"], input=text, text=True)
-    time.sleep(0.05)
-    if _paste_via_cgevent():
-        if old is not None:
-            def restore():
-                time.sleep(1.2)
-                subprocess.run(["pbcopy"], input=old, text=True)
-            threading.Thread(target=restore, daemon=True).start()
+    if _clipboard_and_paste():
         return
     print("[koovu] could not insert text — enable Accessibility for Koovu "
           "in Settings → Privacy → Accessibility")
 
 
-def paste_text(text):
-    """Insert transcribed text at the cursor."""
-    if _ax_insert_at_cursor(text):
-        return
-    try:
-        old = subprocess.run(["pbpaste"], capture_output=True, text=True,
-                             timeout=3).stdout
-    except Exception:
-        old = None
+def _paste_now(text):
+    _activate_target()
+    if _ax_insert_verified(text):
+        log("paste: accessibility")
+        return True
     subprocess.run(["pbcopy"], input=text, text=True)
-    time.sleep(0.1)
-    if _paste_via_cgevent():
-        if old is not None:
-            def restore():
-                time.sleep(1.2)
-                subprocess.run(["pbcopy"], input=old, text=True)
-            threading.Thread(target=restore, daemon=True).start()
-        return
+    if _clipboard_and_paste():
+        return True
     print("[koovu] could not paste text — enable Accessibility for Koovu "
           "in Settings → Privacy → Accessibility")
+    log("paste failed")
+    return False
+
+
+def paste_text(text):
+    """Insert transcribed text into the app that was focused when you stopped."""
+    if not text:
+        return False
+    if threading.current_thread() is threading.main_thread():
+        return _paste_now(text)
+    done = threading.Event()
+    box = {}
+
+    def _go():
+        try:
+            box["ok"] = _paste_now(text)
+        except Exception as e:
+            log(f"paste error: {e}")
+            box["ok"] = False
+        finally:
+            done.set()
+
+    from PyObjCTools.AppHelper import callAfter
+    callAfter(_go)
+    if not done.wait(4):
+        log("paste timed out")
+        return False
+    return box.get("ok", False)
 
 
 # ------------------------------------------------------ deepgram streaming --
@@ -1046,9 +1181,31 @@ def request_microphone():
 def request_macos_permissions():
     """Ask macOS to list Koovu under Accessibility (not microphone)."""
     request_accessibility()
+    request_input_monitoring()
     if APP:
         from PyObjCTools.AppHelper import callAfter
         callAfter(APP.start_listener)
+
+
+def _input_monitoring_status():
+    """True when this process may listen to keystrokes system-wide."""
+    try:
+        import Quartz
+        return bool(Quartz.CGPreflightListenEventAccess())
+    except Exception as e:
+        log(f"input monitoring check failed: {e}")
+        return True
+
+
+def request_input_monitoring():
+    """Add Koovu to Input Monitoring. macOS still requires a manual toggle."""
+    try:
+        import Quartz
+        Quartz.CGRequestListenEventAccess()
+        print(f"[koovu] input monitoring "
+              f"(granted={bool(Quartz.CGPreflightListenEventAccess())})")
+    except Exception as e:
+        print(f"[koovu] input monitoring request failed: {e}")
 
 
 def permissions_status():
@@ -1070,10 +1227,12 @@ def permissions_status():
         pass
     hotkey = bool(APP and getattr(APP, "_hotkey", None) and APP._hotkey.ok)
     mic_status = _mic_auth_status()
+    im = _input_monitoring_status()
     return {"accessibility": ax, "automation": auto,
             "microphone": mic_status == 3,
             "microphone_status": mic_status,
             "hotkey": hotkey,
+            "input_monitoring": im,
             "host_app": host_app_name()}
 
 
@@ -1146,7 +1305,7 @@ class SettingsHandler(BaseHTTPRequestHandler):
                            "state": LOCAL_ASR.state if LOCAL_ASR else "cold"},
                        "history": load_history(),
                        "stats": stats_summary(),
-                       "version": "0.4.0"}
+                       "version": "0.5.0"}
             html = html.replace("__KOOVU_STATE__", json.dumps(payload))
             return self._send(200, html)
         if self.path == "/onboarding":
@@ -1291,6 +1450,8 @@ class SettingsHandler(BaseHTTPRequestHandler):
                                   "application/json")
             elif which == "accessibility":
                 callAfter(request_accessibility)
+            elif which == "input":
+                callAfter(request_input_monitoring)
             elif APP:
                 callAfter(request_macos_permissions)
             else:
@@ -1729,10 +1890,17 @@ class HotkeyMonitor:
         try:
             import HIServices
             if not HIServices.AXIsProcessTrusted():
-                print("[koovu] hotkey: accessibility not granted")
+                print("[koovu] hotkey: accessibility not granted — "
+                      "System Settings → Privacy & Security → Accessibility")
                 return False
         except Exception as e:
             print(f"[koovu] hotkey: trust check failed: {e}")
+            return False
+
+        if not _input_monitoring_status():
+            print("[koovu] hotkey: Input Monitoring not granted — "
+                  "System Settings → Privacy & Security → Input Monitoring, "
+                  "turn Koovu on, then quit and reopen")
             return False
 
         vk = HOTKEY_VK.get(hotkey_id, 59)
@@ -1768,7 +1936,8 @@ class HotkeyMonitor:
         up = NSEvent.addGlobalMonitorForEventsMatchingMask_handler_(
             NSKeyUpMask, on_up)
         if down is None or up is None:
-            print("[koovu] hotkey: global monitor failed (accessibility?)")
+            print("[koovu] hotkey: global monitor failed — "
+                  "check Accessibility and Input Monitoring")
             return False
         self._monitors = [down, up]
         self.ok = True
@@ -1836,10 +2005,21 @@ class KoovuApp(rumps.App):
                 self._hotkey = HotkeyMonitor(self)
             ok = self._hotkey.start(CFG["hotkey"], CFG["mode"])
             if not ok and self.state == "idle":
-                self.status_item.title = (
-                    "Status: enable Accessibility → quit & reopen Koovu")
-            elif ok and self.status_item.title.startswith(
-                    "Status: enable Accessibility"):
+                try:
+                    import HIServices
+                    ax_ok = bool(HIServices.AXIsProcessTrusted())
+                except Exception:
+                    ax_ok = False
+                if not ax_ok:
+                    self.status_item.title = (
+                        "Status: enable Accessibility → quit & reopen Koovu")
+                elif not _input_monitoring_status():
+                    self.status_item.title = (
+                        "Status: enable Input Monitoring → quit & reopen")
+                else:
+                    self.status_item.title = (
+                        "Status: hotkey failed — quit & reopen Koovu")
+            elif ok and self.status_item.title.startswith("Status: enable"):
                 self.status_item.title = "Status: idle"
 
         callAfter(_install)
@@ -1880,6 +2060,7 @@ class KoovuApp(rumps.App):
 
     def begin(self):
         log("begin()")
+        remember_target_app()
         if self._hotkey and not self._hotkey.ok:
             play(SOUND_ERROR)
             self.status_item.title = (
@@ -1944,6 +2125,7 @@ class KoovuApp(rumps.App):
 
     def end(self):
         log("end()")
+        remember_target_app()
         play(SOUND_STOP)
         if getattr(self, "dg", None):
             raw, typed = self.dg.stop()
@@ -2065,6 +2247,7 @@ class KoovuApp(rumps.App):
         # Accessibility at startup; mic only via explicit user action.
         try:
             request_accessibility()
+            request_input_monitoring()
             self.start_listener()
             if _mic_auth_status() == 0:
                 def _ask_mic():
@@ -2080,11 +2263,12 @@ class KoovuApp(rumps.App):
                 and getattr(self, "_nsapp", None)):
             self._startup_done = True
             self._late_startup()
-        # Retry hotkey monitor after user grants Accessibility in Settings.
+        # Retry after Accessibility or Input Monitoring is toggled on.
         if self._ticks % 40 == 0:
             try:
                 import HIServices
                 if (HIServices.AXIsProcessTrusted()
+                        and _input_monitoring_status()
                         and (not self._hotkey or not self._hotkey.ok)):
                     self.start_listener()
             except Exception:
@@ -2142,11 +2326,11 @@ class KoovuApp(rumps.App):
 def main():
     global APP, LOCAL_ASR, CFG
     CFG = load_config()
-    if getattr(sys, "frozen", False):
-        if CFG.get("engine") != "groq_batch":
-            CFG["engine"] = "groq_batch"
-            save_config(CFG)
-            log("engine forced to groq_batch")
+    if getattr(sys, "frozen", False) and CFG.get("engine") != "groq_batch":
+        # The packaged app cannot run the on-device model. Use Groq for
+        # this launch only — don't overwrite a source-run config.
+        log(f"packaged app uses groq (saved engine was {CFG.get('engine')})")
+        CFG["engine"] = "groq_batch"
     LOCAL_ASR = LocalWhisper()
     if CFG.get("engine") == "local_batch" and LOCAL_ASR.available():
         LOCAL_ASR.preload()

@@ -35,7 +35,9 @@ source venv/bin/activate
 pip install -q -r requirements.txt pyinstaller
 
 echo "→ building Koovu.app (this takes a few minutes…)"
-pyinstaller --noconfirm --windowed --name Koovu \
+# --noupx: UPX-compressed binaries are the usual cause of
+# "Koovu is damaged and can't be opened" on someone else's Mac.
+pyinstaller --noconfirm --windowed --name Koovu --noupx \
   --icon assets/appicon.icns \
   --osx-bundle-identifier app.koovu.mac \
   --add-data "assets:assets" \
@@ -47,6 +49,10 @@ pyinstaller --noconfirm --windowed --name Koovu \
   --hidden-import AVFoundation \
   --collect-submodules AVFoundation \
   --collect-submodules cryptography \
+  --exclude-module mlx \
+  --exclude-module mlx_whisper \
+  --exclude-module torch \
+  --exclude-module numba \
   koovu.py
 
 # PyInstaller 6.x has no --osx-info-plist; merge our keys after the build.
@@ -61,6 +67,8 @@ plist_set() {
 }
 plist_set LSUIElement bool true
 plist_set CFBundleDisplayName string Koovu
+plist_set CFBundleShortVersionString string 0.5.0
+plist_set CFBundleVersion string 0.5.0
 plist_set NSMicrophoneUsageDescription string \
   "Koovu needs your microphone to hear your voice for dictation."
 plist_set NSAppleEventsUsageDescription string \
@@ -71,8 +79,63 @@ if ! plutil -extract NSMicrophoneUsageDescription raw "$PLIST" &>/dev/null; then
 fi
 echo "→ Info.plist OK (mic usage description present)"
 
-echo "→ code signing (Developer ID + hardened runtime)"
-codesign --force --deep --timestamp --options runtime \
+echo "→ code signing inside-out (no --deep; --deep is what made the app look damaged)"
+export SIGN_IDENTITY
+python3 - <<'PY'
+import os, subprocess, sys
+
+root = "dist/Koovu.app"
+identity = os.environ["SIGN_IDENTITY"]
+macho_magic = (
+    b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe",
+    b"\xfe\xed\xfa\xcf", b"\xfe\xed\xfa\xce",
+)
+
+bins = []
+for dirpath, _dirs, filenames in os.walk(root):
+    for name in filenames:
+        path = os.path.join(dirpath, name)
+        try:
+            with open(path, "rb") as f:
+                magic = f.read(4)
+        except OSError:
+            continue
+        if magic in macho_magic:
+            bins.append(path)
+
+# Deepest paths first so a framework's inner binaries are sealed
+# before the framework bundle itself.
+bins.sort(key=lambda p: p.count(os.sep), reverse=True)
+main_exe = os.path.abspath(os.path.join(root, "Contents", "MacOS", "Koovu"))
+for path in bins:
+    if os.path.abspath(path) == main_exe:
+        continue
+    r = subprocess.run(
+        ["codesign", "--force", "--timestamp", "--options", "runtime",
+         "--sign", identity, path],
+        capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr or r.stdout)
+        sys.exit(r.returncode)
+
+bundles = []
+for dirpath, dirnames, _files in os.walk(root):
+    for name in list(dirnames):
+        if name.endswith((".framework", ".xpc", ".bundle", ".app")):
+            bundles.append(os.path.join(dirpath, name))
+bundles = [b for b in bundles if os.path.abspath(b) != os.path.abspath(root)]
+bundles.sort(key=lambda p: p.count(os.sep), reverse=True)
+for path in bundles:
+    r = subprocess.run(
+        ["codesign", "--force", "--timestamp", "--options", "runtime",
+         "--sign", identity, path],
+        capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.stderr.write(f"{path}\n{r.stderr or r.stdout}")
+        sys.exit(r.returncode)
+print(f"signed {len(bins)} binaries and {len(bundles)} nested bundles")
+PY
+codesign --force --timestamp --options runtime \
   --entitlements entitlements.plist \
   --sign "$SIGN_IDENTITY" dist/Koovu.app
 

@@ -7,7 +7,7 @@ WEB="$ROOT/website"
 DMG="$ROOT/Koovu.dmg"
 GH_USER="${GH_USER:-iamyogesh2001}"
 REPO="koovu"
-TAG="v0.1.0"
+TAG="v0.5.0"
 PROJECT_REF="kvvdscjpyvodmnuuqwul"
 
 echo "→ 1/4 Supabase (stats + waitlist + edge function)"
@@ -49,7 +49,7 @@ gh release view "$TAG" --repo "$GH_USER/$REPO" &>/dev/null || \
     --notes "First public beta. macOS 13+. Right-click → Open on first launch."
 
 echo "→ 3/4 Netlify"
-if ! netlify whoami &>/dev/null; then
+if ! netlify status 2>&1 | grep -q "Current Netlify User"; then
   echo "   Run: netlify login"
   exit 1
 fi

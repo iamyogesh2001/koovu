@@ -254,7 +254,7 @@
     <div class="perm">
       <div class="info">
         <h3>Hotkey</h3>
-        <p>Catch Left Ctrl globally. Uses Accessibility — same permission as text insert.</p>
+        <p>Catch Left Ctrl globally. Needs Accessibility and Input Monitoring.</p>
       </div>
       <div class="actions">
         <span class="badge warn" id="b-perm-hotkey">CHECKING…</span>
@@ -265,10 +265,11 @@
     <div class="perm">
       <div class="info">
         <h3>Input monitoring</h3>
-        <p>Optional on recent macOS. Add Koovu here only if the hotkey still fails.</p>
+        <p><strong>Required</strong> for the hotkey. Turn Koovu on, then quit and reopen.</p>
       </div>
       <div class="actions">
-        <span class="badge warn" id="b-perm-input">MANUAL</span>
+        <span class="badge warn" id="b-perm-input">CHECKING…</span>
+        <button class="small" onclick="requestInput()">Allow</button>
         <button class="small" onclick="openPane('input')">Open Settings</button>
       </div>
     </div>
@@ -433,6 +434,14 @@ async function resetMic() {
      body: JSON.stringify({which: "reset-microphone"})});
 }
 
+async function requestInput() {
+  $("perm-hint").textContent = "If macOS doesn't show a prompt, use Open Settings and turn Koovu on.";
+  await fetch("/permissions/request",
+    {method: "POST", headers: {"Content-Type": "application/json"},
+     body: JSON.stringify({which: "input"})});
+  setTimeout(refreshPerms, 600);
+}
+
 async function refreshPerms() {
   try {
     const r = await fetch("/permissions/status");
@@ -457,17 +466,25 @@ async function refreshPerms() {
     const hk = $("b-perm-hotkey");
     if (d.hotkey) {
       hk.textContent = "ON"; hk.className = "badge ok";
-    } else if (d.accessibility) {
+    } else if (d.accessibility && d.input_monitoring) {
       hk.textContent = "RETRY"; hk.className = "badge warn";
     } else {
       hk.textContent = "OFF"; hk.className = "badge bad";
     }
-    $("b-perm-input").textContent = "MANUAL"; $("b-perm-input").className = "badge warn";
-    if (d.accessibility && d.microphone && d.hotkey) {
+    const im = $("b-perm-input");
+    if (d.input_monitoring) {
+      im.textContent = "ON"; im.className = "badge ok";
+    } else {
+      im.textContent = "OFF"; im.className = "badge bad";
+    }
+    if (d.accessibility && d.microphone && d.hotkey && d.input_monitoring) {
       $("perm-hint").textContent = "All set — quit and reopen Koovu if you just changed anything.";
     } else if (!d.accessibility) {
       $("perm-hint").textContent =
         "Updated Koovu? Remove old Koovu from Accessibility, tap Request access, quit & reopen.";
+    } else if (!d.input_monitoring) {
+      $("perm-hint").textContent =
+        "Turn on Input Monitoring for Koovu, then quit and reopen.";
     } else if (!d.microphone && d.microphone_status === 2) {
       $("perm-hint").textContent =
         "Koovu missing from Mic list? Tap Reset microphone permission → quit → reopen → Request access.";

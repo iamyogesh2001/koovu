@@ -32,15 +32,15 @@ Wispr Flow is great and costs $15/month. Koovu does the core job for $0:
 **Option B — build from source**
 
 ```bash
-git clone https://github.com/YOURNAME/koovu.git
+git clone https://github.com/iamyogesh2001/koovu.git
 cd koovu
-./build.sh          # produces dist/Koovu.app
+./build.sh          # produces dist/Koovu.app and Koovu.dmg
 ```
 
 **Option C — run with Python** (no app bundle)
 
 ```bash
-git clone https://github.com/YOURNAME/koovu.git
+git clone https://github.com/iamyogesh2001/koovu.git
 cd koovu
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
@@ -83,7 +83,7 @@ Groq's free tier covers normal personal use. Beyond it: Whisper large-v3 is ~$0.
 
 ## Troubleshooting
 
-- **Hotkey does nothing** → Input Monitoring permission missing for Koovu
+- **Hotkey does nothing** → turn Koovu on under System Settings → Privacy & Security → Input Monitoring, then quit and reopen
 - **Nothing pastes** → Accessibility permission missing
 - **No sound recorded** → Microphone permission missing
 - **Ctrl double-tap opens Apple Dictation** → System Settings → Keyboard → Dictation → change or disable its shortcut
