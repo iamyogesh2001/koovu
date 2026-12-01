@@ -1,14 +1,14 @@
 -- Koovu account sync schema
 -- Paste this whole file into Supabase: SQL Editor -> New query -> Run.
 
--- One row per user. API keys are encrypted CLIENT-SIDE before they ever
--- reach this table (PBKDF2 from the user's password + per-user salt),
--- so even a full database leak exposes only ciphertext.
+-- One row per user. Sign-in is passwordless (emailed code).
+-- Dictionary and settings sync as JSON. API keys are not in that JSON.
+-- keys_enc holds them encrypted; only the signed-in user can ask for them.
 create table if not exists public.user_settings (
   user_id     uuid primary key references auth.users (id) on delete cascade,
   settings    jsonb not null default '{}'::jsonb,
-  keys_enc    text,                          -- Fernet blob of {groq, deepgram}
-  kdf_salt    text,                          -- per-user PBKDF2 salt (base64)
+  keys_enc    text,                          -- encrypted API keys, see keys.sql
+  kdf_salt    text,                          -- unused
   updated_at  timestamptz not null default now()
 );
 
@@ -47,3 +47,21 @@ create trigger user_settings_touch
 -- blocks it, this is belt-and-braces).
 revoke all on public.user_settings from anon;
 grant select, insert, update, delete on public.user_settings to authenticated;
+
+-- Lets a signed-in user delete their own account. Settings and dictations
+-- go with it through "on delete cascade".
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

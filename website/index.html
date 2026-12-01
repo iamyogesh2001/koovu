@@ -2,774 +2,491 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Koovu — The voice input layer for every accent</title>
-<meta name="description" content="Koovu turns your voice into polished text in any app on your Mac. Built for Indian English, Tamil, Tanglish — and every accent Big Tech ignores. Your keys, your machine. Free forever.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koovu — Say it. It's already written.</title>
+<meta name="description" content="Koovu turns your voice into clean, formatted text in any app. It runs on your own machine, fixes your mid-sentence U-turns, learns your words, and it's free. Out now for macOS.">
+<meta name="theme-color" content="#04040d">
+<meta property="og:title" content="Koovu — Say it. It's already written.">
+<meta property="og:description" content="Free voice dictation that runs on your own machine. Out now for macOS. Windows, iPhone and Android arrive January 2027.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#050506; --panel:#0c0c10; --panel2:#111117; --border:#232329;
-  --text:#ededf2; --muted:#8a8a94; --faint:#55555e;
-  --brand:#6c63ff; --brand-soft:#6c63ff1f; --brand-line:#6c63ff55;
-  --ok:#34d399; --warn:#f5a524;
-  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
-  --sans:"Inter", -apple-system, sans-serif;
-  --disp:"Space Grotesk", "Inter", sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);
-     font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-::selection{background:var(--brand);color:#fff}
-
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-.mono{font-family:var(--mono)}
-
-/* hatched divider — the sent.dm stitch */
-.hatch{height:14px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
-  background:repeating-linear-gradient(-45deg,transparent 0 6px,#1b1b22 6px 7px)}
-
-/* ---------------- nav ---------------- */
-nav{position:sticky;top:0;z-index:50;background:#050506e6;backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--border)}
-nav .wrap{display:flex;align-items:center;gap:10px;height:58px}
-.logo{display:flex;align-items:flex-end;gap:3px;height:20px}
-.logo i{width:4.5px;background:var(--text);border-radius:3px;display:block}
-.logo i:nth-child(1){height:11px}.logo i:nth-child(2){height:19px}.logo i:nth-child(3){height:14px}
-nav b{font-family:var(--disp);font-size:17px;font-weight:600;letter-spacing:.3px}
-nav .links{margin-left:auto;display:flex;gap:26px;font-size:13.5px;color:var(--muted)}
-nav .links a:hover{color:var(--text)}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--text);color:#0a0a0c;
-     font-weight:600;font-size:14px;padding:10px 20px;border-radius:8px;border:0;cursor:pointer;
-     transition:transform .12s ease, background .12s}
-.btn:hover{background:#fff;transform:translateY(-1px)}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
-.btn.ghost:hover{border-color:var(--brand);background:var(--brand-soft)}
-nav .btn{padding:8px 16px;font-size:13px}
-
-/* ---------------- hero ---------------- */
-.hero{padding:88px 0 72px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
-.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2.5px;color:var(--brand);
-         text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px}
-.eyebrow::before{content:"";width:22px;height:1px;background:var(--brand)}
-h1{font-family:var(--disp);font-size:52px;line-height:1.06;font-weight:700;letter-spacing:-1.2px;margin-bottom:20px}
-h1 em{font-style:normal;color:var(--brand)}
-.sub{color:var(--muted);font-size:17px;max-width:480px;margin-bottom:30px}
-.cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.dlmeta{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:14px}
-.dlmeta b{color:var(--ok);font-weight:500}
-.counter{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--border);
-  border-radius:20px;padding:7px 14px;display:inline-flex;gap:8px;align-items:center}
-.counter b{color:var(--text)}
-.counter .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.3}}
-
-/* demo terminal — the signature */
-.demo{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;
-      position:relative;box-shadow:0 0 0 1px #6c63ff14, 0 30px 80px -30px #6c63ff2e}
-.demo .bar{display:flex;align-items:center;gap:6px;padding:11px 14px;border-bottom:1px solid var(--border)}
-.demo .bar s{width:10px;height:10px;border-radius:50%;background:#2b2b33;display:block}
-.demo .bar .t{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
-.demo .body{padding:18px;font-family:var(--mono);font-size:12.5px;min-height:270px}
-.dstep{margin-bottom:16px;opacity:.35;transition:opacity .3s}
-.dstep.live{opacity:1}
-.dlabel{font-size:9.5px;letter-spacing:2px;color:var(--faint);margin-bottom:6px;display:flex;gap:8px;align-items:center}
-.dstep.live .dlabel{color:var(--brand)}
-.dtext{color:var(--muted);line-height:1.7;min-height:20px;white-space:pre-wrap}
-.dstep.live .dtext{color:var(--text)}
-.dtext .strike{color:var(--faint);text-decoration:line-through}
-.dtext .caret{display:inline-block;width:7px;height:14px;background:var(--brand);
-  vertical-align:-2px;animation:blink 1s step-end infinite}
-@keyframes blink{50%{opacity:0}}
-.corner{position:absolute;width:10px;height:10px;border:1.5px solid var(--brand)}
-.corner.tl{top:-1px;left:-1px;border-right:0;border-bottom:0}
-.corner.tr{top:-1px;right:-1px;border-left:0;border-bottom:0}
-.corner.bl{bottom:-1px;left:-1px;border-right:0;border-top:0}
-.corner.br{bottom:-1px;right:-1px;border-left:0;border-top:0}
-
-/* ---------------- sections ---------------- */
-section{padding:84px 0}
-.shead{max-width:640px;margin-bottom:48px}
-.shead h2{font-family:var(--disp);font-size:34px;font-weight:700;letter-spacing:-.7px;line-height:1.15;margin:14px 0 14px}
-.shead p{color:var(--muted);font-size:15.5px}
-
-/* pipeline */
-.pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
-.node{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px 16px;position:relative}
-.node.hot{border-color:var(--brand-line);box-shadow:0 0 24px #6c63ff14}
-.node .nlabel{font-family:var(--mono);font-size:9.5px;letter-spacing:2px;color:var(--faint);
-  text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:7px}
-.node .nlabel s{width:6px;height:6px;border-radius:50%;background:var(--ok);display:block;text-decoration:none}
-.node h3{font-family:var(--disp);font-size:16px;font-weight:600;margin-bottom:6px}
-.node p{color:var(--muted);font-size:12.5px;line-height:1.55}
-.node .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.tag{font-family:var(--mono);font-size:10px;border:1px solid var(--border);color:var(--muted);
-     border-radius:4px;padding:3px 7px}
-.tag.soon{border-style:dashed;color:var(--faint)}
-.pipe::before{content:"";position:absolute;top:50%;left:4%;right:4%;height:1px;
-  background:repeating-linear-gradient(90deg,var(--brand-line) 0 8px,transparent 8px 14px);z-index:-1}
-
-/* accents grid */
-.accents{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.acc{border:1px solid var(--border);border-radius:9px;padding:14px 15px;background:var(--panel)}
-.acc b{font-family:var(--disp);font-size:14.5px;font-weight:600;display:block;margin-bottom:3px}
-.acc span{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
-.acc.live span{color:var(--ok)}
-.acc.soon{opacity:.65}.acc.soon span{color:var(--faint)}
-.acc.soon b{color:var(--muted)}
-.example{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ex{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px}
-.ex .who{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--faint);margin-bottom:10px;text-transform:uppercase}
-.ex.k{border-color:var(--brand-line)}
-.ex.k .who{color:var(--brand)}
-.ex p{font-family:var(--mono);font-size:12.5px;color:var(--muted);line-height:1.7}
-.ex.k p{color:var(--text)}
-
-/* privacy */
-.priv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-.pcard{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:22px}
-.pcard h3{font-family:var(--disp);font-size:16.5px;font-weight:600;margin-bottom:8px}
-.pcard p{color:var(--muted);font-size:13px}
-.pcard .mono{color:var(--brand);font-size:11.5px;display:block;margin-top:12px}
-
-/* table */
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border)}
-th{font-family:var(--mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--faint)}
-td:first-child{color:var(--muted)}
-th.k,td.k{background:#6c63ff0d;border-left:1px solid var(--brand-line);border-right:1px solid var(--brand-line)}
-th.k{color:var(--brand)}
-tr:first-child th.k{border-top:1px solid var(--brand-line);border-radius:8px 8px 0 0}
-.yes{color:var(--ok)}.no{color:var(--faint)}
-
-/* api band */
-.band{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:44px;
-      display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;position:relative}
-.band h2{font-family:var(--disp);font-size:28px;font-weight:700;letter-spacing:-.5px;margin:10px 0 12px}
-.band p{color:var(--muted);font-size:14.5px}
-.band pre{background:#08080b;border:1px solid var(--border);border-radius:9px;padding:18px;
-  font-family:var(--mono);font-size:12px;color:var(--muted);overflow-x:auto;line-height:1.8}
-.band pre .c{color:var(--brand)}
-.pill{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--warn);
-  border:1px solid #92400e;background:#271a05;border-radius:4px;padding:4px 9px;text-transform:uppercase}
-
-/* download */
-.dl{text-align:center;padding:100px 0}
-.dl h2{font-family:var(--disp);font-size:40px;font-weight:700;letter-spacing:-1px;margin-bottom:14px}
-.dl p{color:var(--muted);margin-bottom:30px}
-.dl .cta{justify-content:center}
-
-/* install guide */
-.install{padding:72px 0;background:var(--panel);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.install h2{font-family:var(--disp);font-size:28px;font-weight:700;margin-bottom:8px}
-.install .lead{color:var(--muted);font-size:14.5px;margin-bottom:28px;max-width:640px}
-.install .warn{color:var(--warn);font-family:var(--mono);font-size:12px;margin-bottom:24px;padding:12px 14px;border:1px solid #92400e44;background:#271a0555;border-radius:8px;max-width:640px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
-.step{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:18px;text-align:left}
-.step .num{font-family:var(--mono);font-size:10px;color:var(--brand);letter-spacing:2px;margin-bottom:8px}
-.step h3{font-family:var(--disp);font-size:15px;font-weight:600;margin-bottom:6px}
-.step p{color:var(--muted);font-size:12.5px;line-height:1.55}
-.step code,.term{font-family:var(--mono);font-size:11px;background:#08080b;border:1px solid var(--border);border-radius:6px;padding:8px 10px;display:block;margin-top:10px;color:var(--text);word-break:break-all}
-.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:24px;background:#000000bf;backdrop-filter:blur(6px)}
-.modal.open{display:flex}
-.modal-card{max-width:520px;width:100%;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px;box-shadow:0 30px 80px #0008}
-.modal-card h3{font-family:var(--disp);font-size:22px;margin-bottom:10px}
-.modal-card p{color:var(--muted);font-size:14px;margin-bottom:16px;line-height:1.6}
-.modal-card ol{margin:0 0 18px 18px;color:var(--muted);font-size:13.5px;line-height:1.7}
-.modal-card li{margin-bottom:8px}
-.modal-card .actions{display:flex;gap:10px;flex-wrap:wrap}
-@media(max-width:800px){.steps{grid-template-columns:1fr}}
-
-footer{border-top:1px solid var(--border);padding:34px 0;color:var(--faint);
-  font-family:var(--mono);font-size:11.5px}
-footer .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-footer a:hover{color:var(--text)}
-footer .r{margin-left:auto}
-.waitlist{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;margin-top:18px;padding-top:18px;border-top:1px solid var(--border)}
-.waitlist input{flex:1;min-width:200px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:var(--mono);font-size:12px}
-.waitlist input::placeholder{color:var(--faint)}
-.waitlist input:focus{outline:none;border-color:var(--brand)}
-#wl-msg{font-family:var(--mono);font-size:11px;color:var(--muted)}
-
-/* apple logo in buttons */
-.apl{margin-right:2px;position:relative;top:-1px}
-
-/* ---------------- menu bar showcase ---------------- */
-.screen{position:relative;border:1px solid var(--border);border-radius:16px;
-  background:radial-gradient(120% 140% at 80% 0%, #14141f 0%, #0a0a0e 55%, #07070a 100%);
-  min-height:520px;overflow:hidden;
-  box-shadow:0 0 0 1px #6c63ff10, 0 40px 100px -40px #6c63ff26}
-.zoomfx{transform:scale(.93);transition:opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1)}
-.zoomfx.in{transform:scale(1)}
-.mbar{display:flex;align-items:center;justify-content:flex-end;gap:16px;
-  padding:8px 18px;background:#0d0d12cc;border-bottom:1px solid #ffffff0d;
-  font-family:var(--mono);font-size:11px;color:#c9c9d2}
-.mb-koovu{display:flex;align-items:flex-end;gap:2px;height:13px;padding:0 2px}
-.mb-koovu i{width:3px;background:#e8e8ee;border-radius:2px;display:block;animation:mbbar 1.4s ease-in-out infinite}
-.mb-koovu i:nth-child(1){height:7px;animation-delay:.15s}
-.mb-koovu i:nth-child(2){height:12px}
-.mb-koovu i:nth-child(3){height:9px;animation-delay:.3s}
-@keyframes mbbar{0%,100%{transform:scaleY(.6)}50%{transform:scaleY(1.15)}}
-.mb-ico{opacity:.75;font-size:12px}
-.mb-time{opacity:.9}
-.pop{width:330px;margin:14px 22px 0 auto;background:#0b0b0fef;border:1px solid #2c2c34;
-  border-radius:13px;backdrop-filter:blur(10px);overflow:hidden;
-  box-shadow:0 24px 70px -18px #000000cc, 0 0 0 1px #6c63ff12;
-  animation:popin .5s cubic-bezier(.2,.9,.3,1.2) both;animation-play-state:paused}
-.in .pop{animation-play-state:running}
-@keyframes popin{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
-.pop-head{display:flex;align-items:center;gap:8px;padding:13px 15px 8px}
-.poplogo{display:flex;align-items:flex-end;gap:2px;height:14px}
-.poplogo i{width:3.5px;background:var(--brand);border-radius:2px;display:block}
-.poplogo i:nth-child(1){height:8px}.poplogo i:nth-child(2){height:14px}.poplogo i:nth-child(3){height:10px}
-.pop-head b{font-family:var(--disp);font-size:14px}
-.pop-live{margin-left:auto;font-family:var(--mono);font-size:8.5px;color:var(--ok);letter-spacing:1px}
-.pop-tabs{display:flex;gap:4px;padding:6px 12px 12px;font-family:var(--mono);font-size:9px;
-  letter-spacing:1.5px;color:var(--faint)}
-.pop-tabs u{text-decoration:none;padding:5px 10px;border-radius:5px}
-.pop-tabs u.on{background:#17171e;color:var(--text);border:1px solid #2c2c34}
-.pop-hero{margin:0 12px;border:1px solid #34316b;border-radius:9px;padding:16px 12px;text-align:center;
-  box-shadow:inset 0 0 30px #6c63ff0d}
-.pop-wave{display:flex;justify-content:center;align-items:flex-end;gap:3px;height:24px;margin-bottom:10px}
-.pop-wave i{width:4px;background:#e8e8ee;border-radius:2px;display:block;animation:mbbar 1.6s ease-in-out infinite}
-.pop-wave i:nth-child(1){height:10px;animation-delay:.1s}
-.pop-wave i:nth-child(2){height:18px;animation-delay:.25s}
-.pop-wave i:nth-child(3){height:24px}
-.pop-wave i:nth-child(4){height:14px;animation-delay:.35s}
-.pop-wave i:nth-child(5){height:8px;animation-delay:.2s}
-.pop-big{font-family:var(--mono);font-size:34px;font-weight:600;line-height:1.1}
-.pop-lbl{font-family:var(--mono);font-size:8.5px;letter-spacing:2px;color:var(--muted);margin-top:3px}
-.pop-stats{display:flex;gap:8px;margin-top:13px}
-.pop-stats div{flex:1;background:#101016;border:1px solid #26262e;border-radius:7px;padding:8px 4px}
-.pop-stats b{font-family:var(--mono);font-size:13px;display:block}
-.pop-stats span{font-family:var(--mono);font-size:7px;letter-spacing:1px;color:var(--faint)}
-.pop-hint{font-family:var(--mono);font-size:9px;color:var(--faint);text-align:center;padding:12px 0 14px}
-.pop-hint kbd{background:#17171e;border:1px solid #2c2c34;border-radius:4px;padding:1px 5px;color:#c9c9d2}
-@media (prefers-reduced-motion: reduce){
-  .mb-koovu i,.pop-wave i{animation:none}
-  .zoomfx{transform:none}
-  .pop{animation:none;opacity:1}
-}
-@media (max-width:540px){.pop{margin:14px auto 0;width:min(330px,92%)}.screen{min-height:480px}}
-
-/* reveal on scroll */
-.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
-.rv.in{opacity:1;transform:none}
-
-@media (prefers-reduced-motion: reduce){
-  .rv{opacity:1;transform:none;transition:none}
-  .counter .dot,.dtext .caret{animation:none}
-  html{scroll-behavior:auto}
-}
-@media (max-width: 900px){
-  .hero{grid-template-columns:1fr;padding:56px 0 48px}
-  h1{font-size:38px}
-  .pipe,.accents{grid-template-columns:1fr 1fr}
-  .pipe::before{display:none}
-  .priv,.example,.band{grid-template-columns:1fr}
-  nav .links{display:none}
-}
-@media (max-width: 540px){
-  .pipe,.accents{grid-template-columns:1fr}
-  h1{font-size:33px}
-}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
-<nav>
-  <div class="wrap">
-    <div class="logo"><i></i><i></i><i></i></div><b>koovu</b>
-    <div class="links">
-      <a href="#how">How it works</a>
-      <a href="#accents">Accents</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#api">API</a>
-    </div>
-    <a class="btn" href="#download">Download</a>
-  </div>
-</nav>
+<!-- shared SVG: cloud shape, melt filter, and the slot where liquid-glass refraction filters are generated -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs id="lg-defs">
+    <symbol id="cloud" viewBox="0 0 200 90">
+      <rect x="28" y="48" width="146" height="34" rx="17"/>
+      <circle cx="64" cy="52" r="27"/><circle cx="106" cy="40" r="35"/><circle cx="148" cy="55" r="24"/>
+    </symbol>
+    <filter id="goo" x="-20%" y="-20%" width="140%" height="190%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
+      <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/>
+    </filter>
+  </defs>
+</svg>
 
-<header class="hero wrap">
-  <div>
-    <div class="eyebrow">The voice input layer</div>
-    <h1>Built for every accent <em>Big Tech ignores.</em></h1>
-    <p class="sub">Koovu turns your voice into polished text in any app on your Mac.
-    Indian English, Tamil, Tanglish — heard right the first time, cleaned up by AI,
-    typed where your cursor is.</p>
-    <div class="cta">
-      <a class="btn" id="dl-top" href="#download"><svg class="apl" viewBox="0 0 814 1000" width="14" height="14" fill="currentColor"><path d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 71-69 141-43 61-88 122-156 122s-86-40-165-40c-77 0-104 41-167 41s-107-57-157-127C42 787 0 661 0 541c0-192 125-294 248-294 65 0 120 43 161 43 39 0 100-45 174-45 28 0 129 2 205 96zM554 159c31-37 53-88 53-139 0-7-1-14-2-20-50 2-110 34-146 76-29 33-56 84-56 136 0 8 1 16 2 18 3 1 8 2 13 2 45 0 102-30 136-73z"/></svg>Download for macOS</a>
-      <span class="counter"><span class="dot"></span><b id="count">—</b>&nbsp;downloads</span>
-    </div>
-    <div class="dlmeta"><b>FREE FOREVER</b> · macOS 13 Ventura or later · Apple Silicon & Intel · ~40 MB</div>
-  </div>
-
-  <div class="demo">
-    <div class="corner tl"></div><div class="corner tr"></div>
-    <div class="corner bl"></div><div class="corner br"></div>
-    <div class="bar"><s></s><s></s><s></s><span class="t">koovu — live</span></div>
-    <div class="body">
-      <div class="dstep" id="st0">
-        <div class="dlabel">● YOU SPEAK</div>
-        <div class="dtext" id="t0"></div>
-      </div>
-      <div class="dstep" id="st1">
-        <div class="dlabel">◦ RAW TRANSCRIPT</div>
-        <div class="dtext" id="t1"></div>
-      </div>
-      <div class="dstep" id="st2">
-        <div class="dlabel">▮▮▮ KOOVU WRITES</div>
-        <div class="dtext" id="t2"></div>
-      </div>
-    </div>
-  </div>
+<header class="nav lg" data-refract="34" data-blur="9" data-bezel="18">
+  <a class="brand" href="#top" aria-label="Koovu, back to top">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>koovu</b>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#demos">Demos</a>
+    <a href="#why">Why Koovu</a>
+    <a href="#engines">Engines</a>
+    <a href="#free">Pricing</a>
+  </nav>
+  <a class="btn btn-solid btn-sm" href="#download">Download</a>
 </header>
 
-<div class="hatch"></div>
+<main id="top">
 
-<!-- ================= HOW ================= -->
-<section id="how">
-  <div class="wrap">
-    <div class="shead rv">
-      <span class="eyebrow">Pipeline</span>
-      <h2>Four stages between your voice and perfect text.</h2>
-      <p>Koovu is not another dictation toy. It's a pipeline — swappable ears, a
-      learning layer that adapts to <i>you</i>, and a writing brain. Every stage runs
-      with your own API keys.</p>
+<!-- ============================== HERO ============================== -->
+<section class="hero">
+  <div class="stars" aria-hidden="true"></div>
+
+  <div class="eclipse" aria-hidden="true">
+    <i class="rays"></i><i class="disc"></i><i class="bead"></i>
+  </div>
+
+  <svg class="cloud hc1" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="cloud hc2" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="cloud hc3" aria-hidden="true"><use href="#cloud"/></svg>
+
+  <div class="keys" aria-hidden="true">
+    <span class="key k1">K</span>
+    <span class="key k2">O</span>
+    <span class="key k3">O</span>
+    <span class="key k4">V</span>
+    <span class="key k5">U</span>
+    <span class="key k6">esc</span>
+    <span class="key k7">⌫</span>
+  </div>
+
+  <div class="wrap hero-copy">
+    <p class="chip lg in1"><i class="live-dot"></i>Free. Runs on your machine. Out now for macOS.</p>
+    <h1 class="in2">Say it. <em>It's already written.</em></h1>
+    <p class="lede in3">Koovu turns your voice into clean, formatted text in any app. It runs on your own machine, follows your mid-sentence U-turns, learns your words, and costs nothing.</p>
+    <div class="cta in4">
+      <a class="btn btn-solid" href="#download">
+        <svg class="ico" viewBox="0 0 814 1000" aria-hidden="true"><path d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 71-69 141-43 61-88 122-156 122s-86-40-165-40c-77 0-104 41-167 41s-107-57-157-127C42 787 0 661 0 541c0-192 125-294 248-294 65 0 120 43 161 43 39 0 100-45 174-45 28 0 129 2 205 96zM554 159c31-37 53-88 53-139 0-7-1-14-2-20-50 2-110 34-146 76-29 33-56 84-56 136 0 8 1 16 2 18 3 1 8 2 13 2 45 0 102-30 136-73z"/></svg>
+        Download for macOS
+      </a>
+      <a class="btn btn-glass" href="#demos">See it work</a>
     </div>
-    <div class="pipe rv">
-      <div class="node">
-        <div class="nlabel"><s></s>01 · Capture</div>
-        <h3>One hotkey, anywhere</h3>
-        <p>Tap your hotkey in any text field. A floating indicator shows Koovu is
-        listening — words stream in live as you talk.</p>
-        <div class="tags"><span class="tag">macOS native</span><span class="tag">global hotkey</span></div>
+    <p class="meta in5">macOS 13+ · Apple Silicon · signed and notarized<span class="count-wrap"> · <b id="count">—</b> downloads</span></p>
+    <p class="soon in5">Windows, iPhone and Android arrive January 2027</p>
+  </div>
+
+  <div class="hero-card-wrap in6">
+    <div class="hero-card lg" data-refract="64" data-blur="5" data-bezel="30" role="img" aria-label="Preview of Koovu typing what you say, in several languages">
+      <div class="hc-top">
+        <i class="hc-dot"></i><span class="hc-state" id="hc-state">LISTENING</span>
+        <span class="hc-ctx" id="hc-ctx">Messages · English</span>
       </div>
-      <div class="node">
-        <div class="nlabel"><s></s>02 · Ears</div>
-        <h3>Best-in-class ASR</h3>
-        <p>Streaming or batch speech recognition — pick your engine, pay the
-        provider directly, or run local.</p>
-        <div class="tags"><span class="tag">Deepgram</span><span class="tag">Whisper · Groq</span><span class="tag soon">Ollama — soon</span></div>
-      </div>
-      <div class="node hot">
-        <div class="nlabel"><s></s>03 · Koovu layer</div>
-        <h3>Learns your voice</h3>
-        <p>Accent handling, your personal dictionary, learned corrections.
-        Mistake taught once is fixed forever. This is the part nobody else builds.</p>
-        <div class="tags"><span class="tag">accent profiles</span><span class="tag">corrections</span><span class="tag">vocabulary</span></div>
-      </div>
-      <div class="node">
-        <div class="nlabel"><s></s>04 · Brain</div>
-        <h3>LLM cleanup</h3>
-        <p>Fillers gone, self-corrections resolved, formatting applied — emails
-        become emails, Slack stays casual.</p>
-        <div class="tags"><span class="tag">Llama 3.3 · Groq</span><span class="tag">context aware</span></div>
-      </div>
+      <canvas class="bars" id="hero-bars"></canvas>
+      <p class="hc-text"><span id="hc-typed"></span><i class="caret" id="hc-caret"></i></p>
+    </div>
+    <p class="hint">tap <kbd>left ctrl</kbd> in any app · talk · tap again</p>
+  </div>
+
+  <div class="horizon" aria-hidden="true">
+    <div class="door"><div class="door-sky">
+      <svg class="cloud dc1"><use href="#cloud"/></svg>
+      <svg class="cloud dc2"><use href="#cloud"/></svg>
+    </div></div>
+    <div class="ladder">
+      <svg class="cloud lc"><use href="#cloud"/></svg>
+      <svg class="rungs" viewBox="0 0 60 260" preserveAspectRatio="none">
+        <path d="M12 0V260M48 0V260M12 22H48M12 48H48M12 74H48M12 100H48M12 126H48M12 152H48M12 178H48M12 204H48M12 230H48"/>
+      </svg>
+    </div>
+    <div class="sea">
+      <div class="reflection"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
 </section>
 
-<div class="hatch"></div>
+<!-- ============================== DEMOS ============================== -->
+<section class="demos" id="demos">
+  <div class="orb o-coral" aria-hidden="true"></div>
+  <div class="orb o-violet" aria-hidden="true"></div>
+  <div class="orb o-cyan" aria-hidden="true"></div>
+  <div class="ums" aria-hidden="true">
+    <span>um</span><span>uh</span><span>like</span><span>hmm</span><span>you know</span><span>err</span><span>so, yeah</span>
+  </div>
 
-<!-- ================= MENU BAR ================= -->
-<section id="menubar">
   <div class="wrap">
-    <div class="shead rv">
-      <span class="eyebrow">Always there</span>
-      <h2>Lives in your menu bar. Stays out of your way.</h2>
-      <p>No dock icon, no window to manage. Koovu sits next to your Control Center —
-      the bars dance while you speak, and one click opens your stats, dictionary,
-      and settings.</p>
-    </div>
-    <div class="screen rv zoomfx">
-      <div class="mbar">
-        <span class="mb-koovu"><i></i><i></i><i></i></span>
-        <span class="mb-ico">◐</span><span class="mb-ico">⌥</span>
-        <span class="mb-ico">▤</span><span class="mb-ico">⌕</span>
-        <span class="mb-time">Thu Jul 2&nbsp; 8:48 PM</span>
-      </div>
-      <div class="pop">
-        <div class="pop-head">
-          <span class="poplogo"><i></i><i></i><i></i></span><b>koovu</b>
-          <span class="pop-live">● LISTENING</span>
+    <div class="apps rv" aria-label="Works in any app with a text field">
+      <span class="apps-label">Works anywhere there's a cursor</span>
+      <div class="apps-track" aria-hidden="true">
+        <div class="apps-row">
+          <span>Mail</span><span>Slack</span><span>Notes</span><span>WhatsApp</span><span>Messages</span><span>Gmail</span><span>Notion</span><span>VS Code</span><span>Cursor</span><span>ChatGPT</span><span>Google Docs</span><span>Linear</span>
+          <span>Mail</span><span>Slack</span><span>Notes</span><span>WhatsApp</span><span>Messages</span><span>Gmail</span><span>Notion</span><span>VS Code</span><span>Cursor</span><span>ChatGPT</span><span>Google Docs</span><span>Linear</span>
         </div>
-        <div class="pop-tabs"><u class="on">HOME</u><u>DICTIONARY</u><u>SETTINGS</u><u>ABOUT</u></div>
-        <div class="pop-hero">
-          <div class="pop-wave"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="pop-big">1,995</div>
-          <div class="pop-lbl">WORDS SPOKEN TODAY</div>
-          <div class="pop-stats">
-            <div><b>7</b><span>DAY STREAK</span></div>
-            <div><b>66</b><span>DICTATIONS</span></div>
-            <div><b>12.4k</b><span>TOTAL WORDS</span></div>
+      </div>
+    </div>
+
+    <div class="shead">
+      <p class="eyebrow rv">Live demos</p>
+      <h2 class="rv">It doesn't just hear you. <em>It gets you.</em></h2>
+      <p class="sub rv">These aren't recordings. Each one plays out the way Koovu handles it: the wave moves, the words land, the cleanup happens in front of you.</p>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="tabs" role="tablist" aria-label="What Koovu can do">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="win" id="tab-0"><b>Changes its mind with you</b><span>Say "no, wait" and the wrong part disappears.</span><i class="prog"><i></i></i></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="win" id="tab-1" tabindex="-1"><b>Turns rambling into lists</b><span>Bullets and numbers, the moment you start listing.</span><i class="prog"><i></i></i></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="win" id="tab-2" tabindex="-1"><b>Knows it's an email</b><span>Sees the Mail window. Writes greeting, body, sign-off.</span><i class="prog"><i></i></i></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="win" id="tab-3" tabindex="-1"><b>Speaks your language</b><span>Talk in your native language. Send it in English.</span><i class="prog"><i></i></i></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="win" id="tab-4" tabindex="-1"><b>Keeps the funny</b><span>Fixes your punctuation. Leaves your personality.</span><i class="prog"><i></i></i></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="win" id="tab-5" tabindex="-1"><b>Learns your words</b><span>Fix a name once. It lands in your dictionary.</span><i class="prog"><i></i></i></button>
+      </div>
+
+      <div class="win-col">
+        <div class="win lg rv" id="win" role="tabpanel" aria-labelledby="tab-0">
+          <div class="win-bar">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="win-app" id="win-app">Slack</span><span class="win-title" id="win-title">#launch</span>
+            <span class="win-lang" id="win-lang">English</span>
+          </div>
+          <div class="doc">
+            <div class="doc-head" id="doc-head"></div>
+            <div class="doc-body">
+              <p class="raw" id="raw" aria-hidden="true"></p>
+              <div class="out" id="out"></div>
+            </div>
+            <div class="bubble" aria-hidden="true">
+              <span class="mark"><i></i><i></i><i></i></span>
+              <canvas class="bars" id="stage-bars"></canvas>
+              <span class="st" id="stage-st">Listening</span>
+            </div>
           </div>
         </div>
-        <div class="pop-hint">tap <kbd>left ctrl</kbd> in any text field · talk · tap again</div>
+        <p class="note" id="note" aria-live="polite"></p>
       </div>
+    </div>
+
+    <div class="bento">
+      <article class="card lg rv b-key">
+        <div class="viz"><kbd class="bigkey">ctrl</kbd><span class="ripple"></span></div>
+        <h3>One key. Any app.</h3>
+        <p>Tap Left Ctrl in Mail, Slack, Notes, your browser. Talk. Tap again. The text is where your cursor was. Prefer walkie-talkie style? Hold to talk.</p>
+      </article>
+      <article class="card lg rv b-levels">
+        <div class="viz levels"><span>Light</span><span class="on">Medium</span><span>Advanced</span></div>
+        <h3>Three levels of polish.</h3>
+        <p>Light keeps every word you said. Medium tidies the stutters. Advanced tightens the rambling into something you'd actually send.</p>
+      </article>
+      <article class="card lg rv b-accent">
+        <div class="viz langs"><span>Indian English</span><span>தமிழ்</span><span>Tanglish</span><span class="next">हिन्दी next</span></div>
+        <h3>Built for real accents.</h3>
+        <p>Tuned first for Indian English, Tamil and Tanglish, the way people actually mix them.</p>
+      </article>
+      <article class="card lg rv b-menu">
+        <div class="viz menubar"><span class="mark dance"><i></i><i></i><i></i></span><span class="mb-dot"></span><span class="mb-dot"></span><span class="mb-time">9:41</span></div>
+        <h3>Lives in your menu bar.</h3>
+        <p>No dock icon, no window to manage. Three small bars that dance while you talk.</p>
+      </article>
+      <article class="card lg rv b-stats">
+        <div class="viz stats"><b>1,995</b><span>words today</span><em>7-day streak</em></div>
+        <h3>Streaks, stats, history.</h3>
+        <p>See how much you've said, and scroll back through everything you dictated.</p>
+      </article>
     </div>
   </div>
 </section>
 
-<div class="hatch"></div>
+<!-- ============================== SLOGANS ============================== -->
+<div class="slogans" aria-hidden="true">
+  <div class="slogans-row">
+    <span>Done paying for speech-to-text.</span><i></i>
+    <span>Your voice stays in the room.</span><i></i>
+    <span>Talk at 150 words a minute. Type at 40.</span><i></i>
+    <span>No meter. No card. No catch.</span><i></i>
+    <span>Done paying for speech-to-text.</span><i></i>
+    <span>Your voice stays in the room.</span><i></i>
+    <span>Talk at 150 words a minute. Type at 40.</span><i></i>
+    <span>No meter. No card. No catch.</span><i></i>
+  </div>
+</div>
 
-<!-- ================= ACCENTS ================= -->
-<section id="accents">
+<!-- ============================== WHY ============================== -->
+<section class="why" id="why">
+  <div class="orb o-violet" aria-hidden="true"></div>
+  <div class="orb o-coral" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="shead rv">
-      <span class="eyebrow">Accents</span>
-      <h2>2 billion people sound "wrong" to their computers. We started there.</h2>
-      <p>Every voice tool is tuned for one American accent. Koovu ships accent-first —
-      live today for Indian voices, expanding one community at a time.</p>
+    <div class="shead">
+      <p class="eyebrow rv">The obvious question</p>
+      <h2 class="rv">"Isn't this just Wispr Flow?" <em>It's the one that stays home.</em></h2>
+      <p class="sub rv">Wispr Flow is a polished product. It also sends every word you say to the cloud, and meters how much you're allowed to say. We disagree with both.</p>
     </div>
-    <div class="accents rv">
-      <div class="acc live"><b>Indian English</b><span>● live</span></div>
-      <div class="acc live"><b>Tamil</b><span>● live</span></div>
-      <div class="acc live"><b>Tanglish</b><span>● live</span></div>
-      <div class="acc soon"><b>Hinglish</b><span>next</span></div>
-      <div class="acc soon"><b>Telugu English</b><span>soon</span></div>
-      <div class="acc soon"><b>Kannada English</b><span>soon</span></div>
-      <div class="acc soon"><b>Malayalam English</b><span>soon</span></div>
-      <div class="acc soon"><b>Bengali English</b><span>soon</span></div>
-      <div class="acc soon"><b>Singlish</b><span>soon</span></div>
-      <div class="acc soon"><b>Taglish</b><span>soon</span></div>
-      <div class="acc soon"><b>Nigerian English</b><span>soon</span></div>
-      <div class="acc soon"><b>Spanglish</b><span>soon</span></div>
-    </div>
-    <div class="example rv">
-      <div class="ex">
-        <div class="who">What other tools hear</div>
-        <p>"Sorry the man report will be shared by nan by Monday, sir I will ping
-        you a prom meeting mud in gentleman."</p>
+
+    <div class="vs lg rv" role="table" aria-label="Koovu compared with Wispr Flow">
+      <div class="vs-row vs-head" role="row">
+        <span role="columnheader"></span>
+        <span class="vs-k" role="columnheader"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Koovu</span>
+        <span role="columnheader">Wispr Flow</span>
       </div>
-      <div class="ex k">
-        <div class="who">What Koovu writes</div>
-        <p>"The main report will be shared by naan by Monday. Seri, I'll ping you
-        aprom, meeting mudinjadhum."</p>
+      <div class="vs-row" role="row">
+        <span role="rowheader">Price</span>
+        <span class="vs-k" role="cell"><b>$0.</b> Not a trial.</span>
+        <span role="cell">$15 a month for Pro</span>
+      </div>
+      <div class="vs-row" role="row">
+        <span role="rowheader">Free plan limit</span>
+        <span class="vs-k" role="cell"><b>No word cap</b></span>
+        <span role="cell">2,000 words a week on desktop</span>
+      </div>
+      <div class="vs-row" role="row">
+        <span role="rowheader">Where your voice goes</span>
+        <span class="vs-k" role="cell"><b>Stays on your machine</b>, or goes straight to a provider you chose</span>
+        <span role="cell">"Transcription always occurs on the cloud."</span>
+      </div>
+      <div class="vs-row" role="row">
+        <span role="rowheader">Transcribes offline</span>
+        <span class="vs-k" role="cell"><b>Yes</b>, with the on-device engine</span>
+        <span role="cell">No</span>
+      </div>
+      <div class="vs-row" role="row">
+        <span role="rowheader">Choose your engine</span>
+        <span class="vs-k" role="cell"><b>Three:</b> on-device, Groq, Deepgram</span>
+        <span role="cell">One. Theirs.</span>
+      </div>
+      <div class="vs-row" role="row">
+        <span role="rowheader">Open source</span>
+        <span class="vs-k" role="cell"><b>Yes</b>, MIT on GitHub</span>
+        <span role="cell">No</span>
+      </div>
+    </div>
+    <p class="fine rv">Wispr Flow pricing, limits and quote are from wisprflow.ai, checked November 2026.</p>
+
+    <div class="private">
+      <div class="eye-wrap rv" aria-hidden="true">
+        <svg class="eye" viewBox="0 0 640 340">
+          <defs>
+            <clipPath id="eye-almond"><path d="M20 170C150 14 490 14 620 170C490 326 150 326 20 170Z"/></clipPath>
+            <clipPath id="eye-iris"><circle cx="320" cy="170" r="130"/></clipPath>
+            <linearGradient id="eye-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9dff"/><stop offset="1" stop-color="#dff2ff"/></linearGradient>
+            <radialGradient id="eye-white" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff7ee"/><stop offset="1" stop-color="#c9b8c9"/></radialGradient>
+            <linearGradient id="eye-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0718" stop-opacity=".75"/><stop offset=".45" stop-color="#0a0718" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g class="eye-open">
+            <g clip-path="url(#eye-almond)">
+              <rect width="640" height="340" fill="url(#eye-white)"/>
+              <g clip-path="url(#eye-iris)">
+                <rect x="190" y="40" width="260" height="260" fill="url(#eye-sky)"/>
+                <g class="eye-clouds" fill="#fff">
+                  <use href="#cloud" x="150" y="78" width="150" height="68"/>
+                  <use href="#cloud" x="330" y="196" width="170" height="76" opacity=".92"/>
+                  <use href="#cloud" x="40" y="214" width="130" height="58" opacity=".85"/>
+                </g>
+              </g>
+              <circle cx="320" cy="170" r="130" fill="none" stroke="#0b1430" stroke-opacity=".5" stroke-width="7"/>
+              <circle cx="320" cy="170" r="42" fill="#05050f"/>
+              <circle cx="303" cy="153" r="11" fill="#fff" fill-opacity=".85"/>
+              <rect width="640" height="340" fill="url(#eye-shade)"/>
+            </g>
+            <path d="M20 170C150 14 490 14 620 170C490 326 150 326 20 170Z" fill="none" stroke="#ffe9da" stroke-width="3"/>
+          </g>
+          <g class="eye-shut" fill="none" stroke="#ffe9da" stroke-width="3" stroke-linecap="round">
+            <path d="M20 170C160 262 480 262 620 170"/>
+            <path d="M120 222l-16 26M200 246l-9 29M320 256v30M440 246l9 29M520 222l16 26"/>
+          </g>
+        </svg>
+        <p class="eye-cap">The cloud, before and after Koovu.</p>
+      </div>
+      <div class="private-copy">
+        <h3 class="rv">Nobody's listening. <em>Not even us.</em></h3>
+        <p class="rv">On the on-device engine, your audio is transcribed on your own machine and never leaves it. If you'd rather use a cloud engine, your audio goes directly to the provider under your own key. Either way, your voice never passes through a Koovu server.</p>
+        <ul class="paths rv">
+          <li><b>On-device</b><span>mic → your machine → your text</span></li>
+          <li><b>Your own key</b><span>mic → your provider → your text</span></li>
+          <li class="no"><b>Koovu's servers</b><span>never in the path of your voice</span></li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<div class="hatch"></div>
-
-<!-- ================= PRIVACY ================= -->
-<section id="privacy">
+<!-- ============================== ENGINES ============================== -->
+<section class="engines" id="engines">
+  <div class="orb o-cyan" aria-hidden="true"></div>
+  <div class="orb o-coral" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="shead rv">
-      <span class="eyebrow">Privacy</span>
-      <h2>No middleman. Ever.</h2>
-      <p>Wispr Flow routes your voice through their servers. Koovu has no servers —
-      the app runs on your Mac and talks straight to the AI provider with
-      <i>your</i> keys.</p>
+    <div class="shead">
+      <p class="eyebrow rv">Three engines</p>
+      <h2 class="rv">Pick how it listens. <em>You hold the keys.</em></h2>
+      <p class="sub rv">Every engine is either free or close to it. Switch whenever you like, from one dropdown in Settings.</p>
     </div>
-    <div class="priv rv">
-      <div class="pcard">
-        <h3>Your keys, your accounts</h3>
-        <p>You bring free API keys from Groq and Deepgram. Your audio goes directly
-        to them under your own account — we never see or store your voice.</p>
-        <span class="mono">audio → provider. koovu ∉ path.</span>
-      </div>
-      <div class="pcard">
-        <h3>Everything lives on your machine</h3>
-        <p>Dictionary, corrections, history, stats — all in a local folder you own.
-        Delete it and Koovu forgets you existed.</p>
-        <span class="mono">~/.koovu/config.json</span>
-      </div>
-      <div class="pcard">
-        <h3>Open source, fully offline soon</h3>
-        <p>Read every line on GitHub. Local Whisper and Ollama support are on the
-        roadmap — a mode where nothing ever leaves your Mac.</p>
-        <span class="mono">github.com/koovu</span>
-      </div>
+
+    <div class="engine-grid">
+      <article class="engine lg rv">
+        <div class="e-art e-local" aria-hidden="true"><span class="dome"></span><span class="mark dance"><i></i><i></i><i></i></span></div>
+        <p class="tag"><i class="live-dot ok"></i>Default · Private</p>
+        <h3>On-device</h3>
+        <p>Whisper Large v3 Turbo, running on your own machine. No API key, no account with anyone else, no audio leaving the room.</p>
+        <dl>
+          <div><dt>Cost</dt><dd>$0</dd></div>
+          <div><dt>Your audio</dt><dd>Never leaves your machine</dd></div>
+          <div><dt>Good for</dt><dd>Privacy, flights, bad Wi-Fi</dd></div>
+        </dl>
+      </article>
+      <article class="engine lg rv">
+        <div class="e-art e-key" aria-hidden="true">
+          <svg viewBox="0 0 120 60"><circle cx="24" cy="30" r="15" fill="none" stroke="currentColor" stroke-width="7"/><path d="M39 30h66M86 30v14M100 30v10" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>
+        </div>
+        <p class="tag"><i class="live-dot"></i>Bring your own key · We guide you</p>
+        <h3>Groq Whisper</h3>
+        <p>Fast cloud transcription on your own free Groq key. Never made an API key before? Setup walks you through it, one screen at a time, in about two minutes.</p>
+        <dl>
+          <div><dt>Cost</dt><dd>Groq's free tier covers everyday use</dd></div>
+          <div><dt>Your audio</dt><dd>You → Groq, directly</dd></div>
+          <div><dt>Good for</dt><dd>Long takes, fast results</dd></div>
+        </dl>
+      </article>
+      <article class="engine lg rv">
+        <div class="e-art e-live" aria-hidden="true"><span>words</span><span>land</span><span>as</span><span>you</span><span>speak</span></div>
+        <p class="tag"><i class="live-dot"></i>Live typing</p>
+        <h3>Deepgram Live</h3>
+        <p>The words appear on the page while you're still talking. New Deepgram accounts come with $200 of free credit, which is a lot of talking.</p>
+        <dl>
+          <div><dt>Cost</dt><dd>$200 free credit, then pay Deepgram directly</dd></div>
+          <div><dt>Your audio</dt><dd>You → Deepgram, directly</dd></div>
+          <div><dt>Good for</dt><dd>Watching it type in real time</dd></div>
+        </dl>
+      </article>
     </div>
   </div>
 </section>
 
-<div class="hatch"></div>
+<!-- ============================== FREE ============================== -->
+<section class="free" id="free">
+  <div class="orb o-coral" aria-hidden="true"></div>
+  <div class="orb o-violet" aria-hidden="true"></div>
+  <div class="wrap free-wrap">
+    <p class="eyebrow rv">Pricing</p>
+    <div class="price rv" aria-label="Koovu costs zero dollars. Others charge fifteen dollars a month.">
+      <span class="was" aria-hidden="true"><span class="melt">$15<small>/mo</small><i></i><i></i><i></i><i></i><i></i></span></span>
+      <span class="zero" aria-hidden="true">$0</span>
+    </div>
+    <h2 class="rv">Completely free. <em>We're done paying for speech-to-text.</em></h2>
+    <div class="manifesto lg rv">
+      <p>Talking to your computer shouldn't come with a subscription. So Koovu doesn't have one. There's no trial clock, no word cap and no credit card.</p>
+      <p>We'll ask you for money the day we build something we honestly think is worth paying for. If that day comes, you can opt out whenever you want.</p>
+      <p class="until">Until then, it's free.</p>
+      <ul class="checks">
+        <li>No trial clock</li><li>No word cap</li><li>No credit card</li>
+      </ul>
+    </div>
+  </div>
+</section>
 
-<!-- ================= VS ================= -->
-<section id="vs">
+<!-- ============================== DOWNLOAD ============================== -->
+<section class="get" id="download">
   <div class="wrap">
-    <div class="shead rv">
-      <span class="eyebrow">The obvious question</span>
-      <h2>"Isn't this just Wispr Flow?"</h2>
-      <p>Wispr Flow is a great product — for one accent, fifteen dollars a month,
-      through their cloud. We disagree with all three.</p>
+    <div class="shead center">
+      <p class="eyebrow rv">Get Koovu</p>
+      <h2 class="rv">Stop typing. <em>Start talking.</em></h2>
+      <p class="sub rv">Out now for macOS. Everything else arrives January 2027.</p>
     </div>
-    <div class="rv" style="overflow-x:auto">
-    <table>
-      <tr><th></th><th class="k">Koovu</th><th>Wispr Flow</th><th>Apple Dictation</th></tr>
-      <tr><td>Price</td><td class="k"><b>$0</b> — your own keys</td><td>$15/month</td><td>Free</td></tr>
-      <tr><td>Indian English & Tanglish</td><td class="k"><span class="yes">●</span> tuned for it</td><td><span class="no">○</span> generic</td><td><span class="no">○</span> struggles</td></tr>
-      <tr><td>AI cleanup & formatting</td><td class="k"><span class="yes">●</span></td><td><span class="yes">●</span></td><td><span class="no">○</span></td></tr>
-      <tr><td>Teachable dictionary</td><td class="k"><span class="yes">●</span> corrections learned forever</td><td>partial</td><td><span class="no">○</span></td></tr>
-      <tr><td>Voice data path</td><td class="k">you → your provider</td><td>you → their servers</td><td>on device</td></tr>
-      <tr><td>Open source</td><td class="k"><span class="yes">●</span></td><td><span class="no">○</span></td><td><span class="no">○</span></td></tr>
-      <tr><td>Choose / swap AI engines</td><td class="k"><span class="yes">●</span> Deepgram · Groq · local soon</td><td><span class="no">○</span></td><td><span class="no">○</span></td></tr>
-    </table>
+
+    <div class="platforms">
+      <article class="plat lg rv now" data-refract="50" data-blur="8" data-bezel="26">
+        <svg class="p-ico" viewBox="0 0 814 1000" aria-hidden="true"><path d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 71-69 141-43 61-88 122-156 122s-86-40-165-40c-77 0-104 41-167 41s-107-57-157-127C42 787 0 661 0 541c0-192 125-294 248-294 65 0 120 43 161 43 39 0 100-45 174-45 28 0 129 2 205 96zM554 159c31-37 53-88 53-139 0-7-1-14-2-20-50 2-110 34-146 76-29 33-56 84-56 136 0 8 1 16 2 18 3 1 8 2 13 2 45 0 102-30 136-73z"/></svg>
+        <p class="tag"><i class="live-dot ok"></i>Available now</p>
+        <h3>macOS</h3>
+        <p>macOS 13 or later, Apple Silicon. Signed and notarized.</p>
+        <a class="btn btn-solid" id="dl-main" href="https://github.com/iamyogesh2001/koovu/releases/download/v0.6.0/Koovu.dmg" data-dl>Download for Mac</a>
+        <span class="p-meta"><span id="count2">—</span> downloads so far</span>
+      </article>
+      <article class="plat lg rv">
+        <svg class="p-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+        <p class="tag">January 2027</p>
+        <h3>Windows</h3>
+        <p>The same hotkey, in every app on your PC.</p>
+        <button class="btn btn-glass" type="button" data-notify="Windows">Notify me</button>
+      </article>
+      <article class="plat lg rv">
+        <svg class="p-ico" viewBox="0 0 814 1000" aria-hidden="true"><path d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 71-69 141-43 61-88 122-156 122s-86-40-165-40c-77 0-104 41-167 41s-107-57-157-127C42 787 0 661 0 541c0-192 125-294 248-294 65 0 120 43 161 43 39 0 100-45 174-45 28 0 129 2 205 96zM554 159c31-37 53-88 53-139 0-7-1-14-2-20-50 2-110 34-146 76-29 33-56 84-56 136 0 8 1 16 2 18 3 1 8 2 13 2 45 0 102-30 136-73z"/></svg>
+        <p class="tag">App Store · January 2027</p>
+        <h3>iPhone</h3>
+        <p>A Koovu keyboard that dictates into any app.</p>
+        <button class="btn btn-glass" type="button" data-notify="iPhone">Notify me</button>
+      </article>
+      <article class="plat lg rv">
+        <svg class="p-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a1 1 0 0 0 1 1h1v3a1.5 1.5 0 0 0 3 0v-3h2v3a1.5 1.5 0 0 0 3 0v-3h1a1 1 0 0 0 1-1V8H6zM3.5 8A1.5 1.5 0 0 0 2 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 3.5 8zm17 0A1.5 1.5 0 0 0 19 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 20.5 8zM15.5 2.2l1.3-1.3a.5.5 0 0 0-.7-.7l-1.5 1.5A6 6 0 0 0 12 1a6 6 0 0 0-2.6.6L7.9.2a.5.5 0 0 0-.7.7l1.3 1.3A5.9 5.9 0 0 0 6 7h12a5.9 5.9 0 0 0-2.5-4.8zM10 5H9V4h1zm5 0h-1V4h1z"/></svg>
+        <p class="tag">Google Play · January 2027</p>
+        <h3>Android</h3>
+        <p>Your voice, typed anywhere on your phone.</p>
+        <button class="btn btn-glass" type="button" data-notify="Android">Notify me</button>
+      </article>
     </div>
+
+    <form class="waitlist lg rv" id="waitlist">
+      <label for="wl-email" id="wl-label">Not on a Mac? We'll email you once, the day your platform ships.</label>
+      <div class="wl-row">
+        <input type="email" id="wl-email" placeholder="you@email.com" required autocomplete="email">
+        <button type="submit" class="btn btn-solid btn-sm">Tell me</button>
+      </div>
+      <span id="wl-msg" role="status"></span>
+    </form>
+
+    <details class="install lg rv" id="install">
+      <summary>First launch on macOS <span>three steps</span></summary>
+      <ol class="steps">
+        <li><b>Download and drag.</b> Open <code>Koovu.dmg</code> and drag Koovu into Applications.</li>
+        <li><b>Open and allow.</b> Launch Koovu, then allow Microphone, Accessibility and Input Monitoring when macOS asks.</li>
+        <li><b>Still blocked?</b> Only if macOS says the app is damaged, run this once in Terminal, then open Koovu again: <code>xattr -cr /Applications/Koovu.app</code></li>
+      </ol>
+    </details>
   </div>
+
+  <div class="dawn" aria-hidden="true">
+    <svg class="cloud gc1"><use href="#cloud"/></svg>
+    <svg class="cloud gc2"><use href="#cloud"/></svg>
+    <div class="sun"></div>
+    <canvas class="floor" id="floor"></canvas>
+  </div>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><b>koovu</b></a>
+      <span class="foot-tag">Your voice, typed anywhere.</span>
+      <nav aria-label="Footer">
+        <a href="#demos">Demos</a>
+        <a href="#engines">Engines</a>
+        <a href="https://github.com/iamyogesh2001/koovu">GitHub</a>
+      </nav>
+      <span class="copy">© 2026 Koovu</span>
+    </div>
+  </footer>
 </section>
 
-<div class="hatch"></div>
+</main>
 
-<!-- ================= API ================= -->
-<section id="api">
-  <div class="wrap">
-    <div class="band rv">
-      <div>
-        <span class="pill">Coming soon</span>
-        <h2>The Koovu API</h2>
-        <p>The same accent-aware voice layer, as one endpoint for your product.
-        Accent profiles, personal dictionaries, and cleanup — voice input your
-        users don't have to fight. B2B early access opening after the public beta.</p>
-      </div>
-      <pre><span class="c">POST</span> api.koovu.co/v1/transcribe
-
-{
-  "audio":   "&lt;stream&gt;",
-  "profile": "en-IN.tanglish",
-  "cleanup": "email"
-}</pre>
-    </div>
-  </div>
-</section>
-
-<!-- ================= INSTALL (read before download) ================= -->
-<section class="install" id="install">
-  <div class="wrap rv">
-    <h2>How to install on macOS</h2>
-    <p class="lead">Koovu is signed with an Apple Developer ID. Drag it to Applications and open it.</p>
-    <div class="warn">If macOS still says the app is damaged, paste the Terminal command in step 3 once, then open Koovu again.</div>
-    <div class="steps">
-      <div class="step">
-        <div class="num">01</div>
-        <h3>Download &amp; drag</h3>
-        <p>Open <code>Koovu.dmg</code> and drag Koovu into your Applications folder.</p>
-      </div>
-      <div class="step">
-        <div class="num">02</div>
-        <h3>Right-click → Open</h3>
-        <p>Open Koovu from Applications. Allow the microphone, Accessibility, and Input Monitoring when macOS asks.</p>
-      </div>
-      <div class="step">
-        <div class="num">03</div>
-        <h3>Still blocked?</h3>
-        <p>Paste this in Terminal, then try again:</p>
-        <code class="term">xattr -cr /Applications/Koovu.app</code>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= DOWNLOAD ================= -->
-<section class="dl" id="download">
-  <div class="wrap rv">
-    <div class="logo" style="justify-content:center;height:30px;margin:0 auto 22px;display:flex"><i style="width:7px"></i><i style="width:7px"></i><i style="width:7px"></i></div>
-    <h2>Stop typing. Start talking.</h2>
-    <p>Free forever. Two free API keys and two minutes of setup.</p>
-    <div class="cta">
-      <a class="btn" id="dl-main" href="https://github.com/iamyogesh2001/koovu/releases/download/v0.5.0/Koovu.dmg" data-dl><svg class="apl" viewBox="0 0 814 1000" width="14" height="14" fill="currentColor"><path d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 71-69 141-43 61-88 122-156 122s-86-40-165-40c-77 0-104 41-167 41s-107-57-157-127C42 787 0 661 0 541c0-192 125-294 248-294 65 0 120 43 161 43 39 0 100-45 174-45 28 0 129 2 205 96zM554 159c31-37 53-88 53-139 0-7-1-14-2-20-50 2-110 34-146 76-29 33-56 84-56 136 0 8 1 16 2 18 3 1 8 2 13 2 45 0 102-30 136-73z"/></svg>Download Koovu for macOS</a>
-      <a class="btn ghost" href="#install">Install instructions</a>
-      <a class="btn ghost" href="https://github.com/iamyogesh2001/koovu">View on GitHub</a>
-    </div>
-    <div class="dlmeta" style="margin-top:18px">macOS 13+ · Apple Silicon · <span id="count2">—</span> downloads · signed build</div>
-  </div>
-</section>
-
-<div class="modal" id="install-modal" aria-hidden="true">
-  <div class="modal-card">
-    <h3>Before you download</h3>
-    <p>Drag Koovu to Applications and open it. Allow Microphone, Accessibility, and Input Monitoring.</p>
+<div class="modal" id="install-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-h">
+  <div class="modal-card lg">
+    <h3 id="modal-h">Before you download</h3>
+    <p>Three quick steps and you're talking.</p>
     <ol>
-      <li>Open the DMG and drag Koovu to Applications</li>
-      <li>Open Koovu and allow the three permissions</li>
-      <li>Only if macOS says "damaged", run: <code style="font-family:var(--mono);font-size:11px">xattr -cr /Applications/Koovu.app</code></li>
+      <li>Open the DMG and drag Koovu to Applications.</li>
+      <li>Open Koovu and allow Microphone, Accessibility and Input Monitoring.</li>
+      <li>Only if macOS says "damaged", run <code>xattr -cr /Applications/Koovu.app</code> in Terminal.</li>
     </ol>
     <div class="actions">
-      <a class="btn" id="dl-confirm" href="https://github.com/iamyogesh2001/koovu/releases/download/v0.5.0/Koovu.dmg" data-dl>Got it — download</a>
-      <button type="button" class="btn ghost" id="modal-close">Cancel</button>
+      <a class="btn btn-solid" id="dl-confirm" href="https://github.com/iamyogesh2001/koovu/releases/download/v0.6.0/Koovu.dmg">Got it, download</a>
+      <button type="button" class="btn btn-glass" id="modal-close">Cancel</button>
     </div>
   </div>
 </div>
 
-<footer>
-  <div class="wrap">
-    <span>koovu © 2026</span>
-    <a href="#how">how it works</a>
-    <a href="#privacy">privacy</a>
-    <a href="https://github.com/iamyogesh2001/koovu">github</a>
-    <span class="r">your voice, your words</span>
-  </div>
-  <form class="waitlist wrap" id="waitlist">
-    <input type="email" id="wl-email" placeholder="you@email.com" required autocomplete="email">
-    <button type="submit" class="btn" style="padding:9px 16px;font-size:12px">Join waitlist</button>
-    <span id="wl-msg"></span>
-  </form>
-</footer>
-
-<script>
-/* ---------- demo loop ---------- */
-const SCENES = [
-  {
-    speak: "umm so write this as an email... hi priya, no wait — hi team, the demo got moved to friday, 3pm chennai time, sharp",
-    raw:   "umm so write this as an email hi priya no wait hi team the demo got moved to friday 3pm chennai time sharp",
-    out:   "Hi team,\n\nThe demo has been moved to Friday, 3 PM Chennai time — sharp.\n\nThanks"
-  },
-  {
-    speak: "seri da, naan will push the fix aprom... meeting mudinjadhum I'll ping you",
-    raw:   "seri da naan will push the fix aprom meeting mudinjadhum i'll ping you",
-    out:   "Seri da, naan will push the fix aprom. Meeting mudinjadhum, I'll ping you."
-  },
-  {
-    speak: "tell deepgram team there are two... umm no wait, three blockers on the launch",
-    raw:   "tell deepgram team there are two umm no wait three blockers on the launch",
-    out:   "Tell the Deepgram team there are three blockers on the launch."
-  }
-];
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const steps = [0,1,2].map(i => document.getElementById("st"+i));
-const outs  = [0,1,2].map(i => document.getElementById("t"+i));
-
-function typeInto(el, text, speed, done) {
-  if (reduced) { el.textContent = text; done && done(); return; }
-  el.innerHTML = ""; let i = 0;
-  const caret = document.createElement("span"); caret.className = "caret";
-  el.appendChild(caret);
-  const t = setInterval(() => {
-    caret.insertAdjacentText("beforebegin", text[i++]);
-    if (i >= text.length) { clearInterval(t); caret.remove(); done && done(); }
-  }, speed);
-}
-let scene = 0;
-function playScene() {
-  const s = SCENES[scene % SCENES.length]; scene++;
-  steps.forEach(x => x.classList.remove("live"));
-  outs.forEach(x => x.textContent = "");
-  steps[0].classList.add("live");
-  typeInto(outs[0], s.speak, 34, () => {
-    setTimeout(() => {
-      steps[0].classList.remove("live"); steps[1].classList.add("live");
-      outs[1].textContent = s.raw;
-      setTimeout(() => {
-        steps[1].classList.remove("live"); steps[2].classList.add("live");
-        typeInto(outs[2], s.out, 16, () => setTimeout(playScene, 3600));
-      }, 1100);
-    }, 500);
-  });
-}
-playScene();
-
-/* ---------- reveal on scroll ---------- */
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-}), {threshold:.12});
-document.querySelectorAll(".rv").forEach(el => io.observe(el));
-
-/* ---------- download counter + waitlist (Supabase) ---------- */
-const SB_URL = "https://kvvdscjpyvodmnuuqwul.supabase.co";
-const SB_KEY = "sb_publishable_7oxx8MZkg643zsF2Uj5BIw_9PodxF8i";
-const FN_URL = SB_URL + "/functions/v1/increment-downloads";
-const SB_HEADERS = {
-  apikey: SB_KEY,
-  Authorization: "Bearer " + SB_KEY,
-  "Content-Type": "application/json",
-};
-
-const $c = document.getElementById("count"), $c2 = document.getElementById("count2");
-function setCount(n) {
-  const v = (n || 10).toLocaleString();
-  $c.textContent = v;
-  $c2.textContent = v;
-}
-
-async function fetchCount() {
-  try {
-    const r = await fetch(SB_URL + "/rest/v1/stats?key=eq.downloads&select=count", {
-      headers: SB_HEADERS,
-    });
-    if (!r.ok) throw new Error("stats fetch failed");
-    const rows = await r.json();
-    setCount(rows[0]?.count ?? 10);
-  } catch (_) {
-    setCount(10);
-  }
-}
-
-async function bumpCount() {
-  try {
-    const r = await fetch(FN_URL, { method: "POST", headers: SB_HEADERS });
-    if (!r.ok) throw new Error("increment failed");
-    const d = await r.json();
-    setCount(d.count);
-  } catch (_) {}
-}
-
-fetchCount();
-const modal = document.getElementById("install-modal");
-const DL_SEEN = "koovu-install-seen";
-function showInstallModal(href) {
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
-  document.getElementById("dl-confirm").href = href;
-}
-function hideInstallModal() {
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-}
-document.getElementById("modal-close").addEventListener("click", hideInstallModal);
-modal.addEventListener("click", e => { if (e.target === modal) hideInstallModal(); });
-document.querySelectorAll("[data-dl]").forEach(el => {
-  el.addEventListener("click", e => {
-    bumpCount();
-    if (!localStorage.getItem(DL_SEEN)) {
-      e.preventDefault();
-      showInstallModal(el.href);
-    }
-  });
-});
-document.getElementById("dl-confirm").addEventListener("click", () => {
-  localStorage.setItem(DL_SEEN, "1");
-  hideInstallModal();
-});
-["dl-top"].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) el.addEventListener("click", () => { /* scroll only */ });
-});
-
-document.getElementById("waitlist").addEventListener("submit", async e => {
-  e.preventDefault();
-  const email = document.getElementById("wl-email").value.trim().toLowerCase();
-  const msg = document.getElementById("wl-msg");
-  if (!email) return;
-  msg.textContent = "Joining…";
-  msg.style.color = "var(--muted)";
-  try {
-    const r = await fetch(SB_URL + "/rest/v1/waitlist", {
-      method: "POST",
-      headers: { ...SB_HEADERS, Prefer: "return=minimal" },
-      body: JSON.stringify({ email }),
-    });
-    if (r.status === 409 || !r.ok && r.status !== 201) {
-      const err = await r.json().catch(() => ({}));
-      if (r.status === 409 || err.code === "23505") {
-        msg.textContent = "You're already on the list.";
-        msg.style.color = "var(--ok)";
-        return;
-      }
-      throw new Error("waitlist failed");
-    }
-    msg.textContent = "You're on the list — we'll be in touch.";
-    msg.style.color = "var(--ok)";
-    e.target.reset();
-  } catch (_) {
-    msg.textContent = "Something went wrong. Try again.";
-    msg.style.color = "var(--warn)";
-  }
-});
-</script>
+<script src="app.js" defer></script>
 </body>
 </html>

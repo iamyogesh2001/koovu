@@ -4,168 +4,482 @@
 <meta charset="utf-8">
 <title>Koovu</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <style>
   :root {
-    --bg:#0a0a0a; --panel:#111111; --panel2:#161616; --border:#262626;
-    --border2:#333333; --text:#fafafa; --muted:#8f8f8f; --faint:#525252;
-    --hatch:repeating-linear-gradient(45deg,#1c1c1c 0 5px,transparent 5px 11px);
-    --mono:"SF Mono", ui-monospace, Menlo, monospace;
-    --sans:-apple-system, "Inter", sans-serif;
+    color-scheme: dark;
+    --ink:#0a0a0a; --snow:#fafafa; --live:#ff5a4e;
+    --green:#30d158; --amber:#ffb340;
+    --text:rgba(255,255,255,.94); --muted:rgba(255,255,255,.6);
+    --faint:rgba(255,255,255,.42); --line:rgba(255,255,255,.08);
+    --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09);
+    --stroke:rgba(255,255,255,.09);
+    --rim:inset 0 1px 0 rgba(255,255,255,.07);
+    --sf:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, sans-serif;
+    --radius:26px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{background:var(--bg);color:var(--text);font-family:var(--sans);
-       font-size:13px;display:flex;flex-direction:column;overflow:hidden}
+  html,body{height:100%;border-radius:var(--radius);overflow:hidden}
+  body{
+    font-family:var(--sf);font-size:13px;color:var(--text);
+    -webkit-font-smoothing:antialiased;letter-spacing:-.08px;
+    display:flex;flex-direction:column;
+    background:
+      radial-gradient(90% 46% at 50% 14%, rgba(58,51,44,.62), transparent 70%),
+      radial-gradient(70% 40% at 104% 58%, rgba(25,28,36,.7), transparent 72%),
+      radial-gradient(60% 36% at -6% 86%, rgba(30,26,23,.6), transparent 70%),
+      linear-gradient(180deg, rgba(11,11,12,.66), rgba(10,10,10,.8));
+    user-select:none;-webkit-user-select:none;cursor:default;
+  }
+  input,textarea{user-select:text;-webkit-user-select:text}
+  button{font-family:var(--sf);cursor:pointer}
 
   /* ---------- header ---------- */
-  header{display:flex;align-items:center;gap:9px;padding:14px 18px 10px}
-  .logo{display:flex;align-items:flex-end;gap:2.5px;height:18px}
-  .logo i{width:4px;background:var(--text);border-radius:2px;display:block}
-  .logo i:nth-child(1){height:10px}.logo i:nth-child(2){height:17px}.logo i:nth-child(3){height:13px}
-  header h1{font-size:15px;font-weight:650;letter-spacing:.3px}
-  .live{margin-left:auto;font-family:var(--mono);font-size:10px;
-        color:var(--muted);display:flex;align-items:center;gap:5px}
-  .live b{width:6px;height:6px;border-radius:50%;background:var(--text);
-          animation:pulse 2s infinite}
-  @keyframes pulse{50%{opacity:.25}}
-  .hatchband{height:8px;background:var(--hatch);border-top:1px solid var(--border);
-             border-bottom:1px solid var(--border);margin:0 0 12px}
+  header{display:flex;align-items:center;gap:10px;padding:18px 20px 12px}
+  .badgemark{width:30px;height:30px;border-radius:8.5px;background:var(--ink);
+    border:1px solid rgba(255,255,255,.16);box-shadow:0 0 12px rgba(255,255,255,.06);
+    display:flex;align-items:center;justify-content:center;gap:2.1px}
+  .badgemark i{display:block;width:3.2px;border-radius:2px;background:var(--snow)}
+  .badgemark i:nth-child(1){height:6.3px}.badgemark i:nth-child(2){height:12.6px}
+  .badgemark i:nth-child(3){height:9.4px}
+  header h1{font-size:17px;font-weight:600;letter-spacing:-.3px}
+  .state{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:26px;
+    padding:0 11px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke);
+    box-shadow:var(--rim);font-size:12px;font-weight:500;color:var(--muted)}
+  .state b{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}
+  body.rec .state{color:var(--text)}
+  body.rec .state b{background:var(--live);animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.45}}
 
   /* ---------- tabs ---------- */
-  nav{display:flex;gap:2px;padding:0 18px 12px}
-  nav button{flex:1;background:none;border:1px solid transparent;color:var(--muted);
-    font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;
-    padding:7px 0;border-radius:6px;cursor:pointer}
-  nav button.on{background:var(--panel2);color:var(--text);border-color:var(--border2)}
-  nav button:hover{color:var(--text)}
+  .seg{display:flex;padding:3px;border-radius:999px;background:var(--glass);
+    border:1px solid var(--stroke);box-shadow:var(--rim)}
+  .seg button{flex:1;height:28px;border:0;border-radius:999px;background:transparent;
+    color:var(--muted);font-size:12.5px;font-weight:500;letter-spacing:-.1px;
+    transition:background .18s,color .18s}
+  .seg button:hover{color:var(--text)}
+  .seg button.on{background:rgba(255,255,255,.15);color:var(--snow);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 1px 6px rgba(0,0,0,.25)}
+  nav.seg{margin:0 20px 14px}
 
-  main{flex:1;overflow-y:auto;padding:0 18px 18px}
-  .tab{display:none}.tab.on{display:block}
+  main{flex:1;overflow-y:auto;padding:0 16px 18px}
+  main::-webkit-scrollbar{width:0}
+  .tab{display:none}.tab.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}}
 
-  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;
-        padding:15px;margin-bottom:12px;position:relative}
-  .card h2{font-family:var(--mono);font-size:10px;letter-spacing:1.6px;
-           color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+  .card{background:var(--glass);border:1px solid var(--stroke);border-radius:22px;
+    box-shadow:var(--rim), 0 10px 30px rgba(0,0,0,.16);padding:16px;margin-bottom:12px;
+    -webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%)}
+  .eyebrow{font-size:11px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;
+    color:var(--faint);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .eyebrow .aside{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;
+    font-size:12px;color:var(--faint)}
+  .lede{color:var(--muted);font-size:12.5px;line-height:1.5;margin:-4px 0 12px}
 
-  /* ---------- home hero ---------- */
-  .hero{border-color:var(--border2);text-align:center;padding:22px 15px 18px}
-  .corner{position:absolute;width:9px;height:9px;border:1.5px solid var(--text)}
-  .corner.tl{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:3px 0 0 0}
-  .corner.tr{top:-1px;right:-1px;border-left:0;border-bottom:0;border-radius:0 3px 0 0}
-  .corner.bl{bottom:-1px;left:-1px;border-right:0;border-top:0;border-radius:0 0 0 3px}
-  .corner.br{bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 3px 0}
-  .wave{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:44px;margin-bottom:14px}
-  .wave i{width:7px;background:var(--text);border-radius:4px;display:block;
-          animation:bar 1.6s ease-in-out infinite}
-  .wave i:nth-child(1){animation-delay:0s}.wave i:nth-child(2){animation-delay:.22s}
-  .wave i:nth-child(3){animation-delay:.44s}.wave i:nth-child(4){animation-delay:.1s}
-  .wave i:nth-child(5){animation-delay:.33s}
-  @keyframes bar{0%,100%{height:12px;opacity:.35}50%{height:42px;opacity:1}}
-  @media (prefers-reduced-motion){.wave i{animation:none;height:26px}.live b{animation:none}}
-  .big{font-family:var(--mono);font-size:38px;font-weight:600;line-height:1}
-  .big small{font-size:12px;color:var(--muted);font-weight:400;display:block;margin-top:6px;
-             letter-spacing:1.2px;text-transform:uppercase}
-  .statrow{display:flex;gap:12px;margin-top:16px}
-  .stat{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 6px}
-  .stat b{font-family:var(--mono);font-size:17px;font-weight:600;display:block}
-  .stat span{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+  /* ---------- home ---------- */
+  .hero{border-radius:28px;padding:18px 18px 16px}
+  #bars{display:block;width:100%;height:30px;margin:2px 0 16px}
+  .headline{font-size:34px;font-weight:700;letter-spacing:-1.1px;line-height:1.08;
+    font-variant-numeric:tabular-nums}
+  .headline .dim{color:rgba(255,255,255,.42)}
+  .statrow{display:flex;gap:8px;margin-top:18px}
+  .stat{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+    border-radius:16px;padding:11px 12px}
+  .stat b{display:block;font-size:19px;font-weight:650;letter-spacing:-.4px;
+    font-variant-numeric:tabular-nums}
+  .stat span{font-size:11.5px;color:var(--faint)}
+  .hint{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.9;margin:2px 8px 12px}
+  .key{font:500 11.5px var(--sf);color:var(--snow);padding:2px 8px;border-radius:7px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.13);
+    box-shadow:inset 0 -1px 0 rgba(0,0,0,.35);cursor:pointer;transition:background .15s,transform .12s}
+  .key:hover{background:rgba(255,255,255,.18)}
+  .key:active{transform:scale(.96)}
 
-  .hint{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:center;margin-top:2px}
-  .hint kbd{background:var(--panel2);border:1px solid var(--border2);border-radius:4px;
-            padding:2px 6px;color:var(--text)}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:86px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%}
+  .col .track{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+  .col i{display:block;width:100%;max-width:26px;min-height:4px;border-radius:7px;
+    background:rgba(255,255,255,.2);height:0;transition:height .7s cubic-bezier(.2,.8,.2,1)}
+  .col.today i{background:var(--snow)}
+  .col span{font-size:11px;color:var(--faint);font-weight:500}
+  .col.today span{color:var(--snow)}
 
-  /* ---------- history ---------- */
-  .hist .item{border-left:2px solid var(--border2);padding:7px 10px;margin-bottom:8px;
-    background:var(--panel2);border-radius:0 7px 7px 0;cursor:pointer;transition:all .12s}
-  .hist .item:hover{background:#1c1c1c;border-left-color:var(--text)}
-  .hist .txt{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;
-             -webkit-box-orient:vertical;overflow:hidden}
-  .hist .ts{font-family:var(--mono);font-size:9.5px;color:var(--faint);margin-top:3px}
-  .empty{color:var(--faint);font-family:var(--mono);font-size:11px;text-align:center;padding:14px 0}
+  .more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:34px;
+    margin-top:8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--stroke);
+    box-shadow:var(--rim);color:var(--snow);font-size:12.5px;font-weight:500;
+    transition:background .15s,transform .12s}
+  .more:hover{background:rgba(255,255,255,.13)}
+  .more:active{transform:scale(.98)}
+  .more span{color:var(--faint);font-weight:400}
+
+  .flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,45%{box-shadow:0 0 0 3px rgba(255,255,255,.4)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+
+  body.intro #tab-home > *{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  body.intro #tab-home > :nth-child(2){animation-delay:.07s}
+  body.intro #tab-home > :nth-child(3){animation-delay:.14s}
+  body.intro #tab-home > :nth-child(4){animation-delay:.21s}
+  body.intro #tab-home > :nth-child(5){animation-delay:.28s}
+  body.intro header,body.intro nav.seg{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}}
+
+  .hist .item{padding:10px 12px;margin:0 -6px;border-radius:14px;cursor:pointer;
+    transition:background .15s}
+  .hist .item + .item{border-top:1px solid var(--line);border-radius:0 0 14px 14px}
+  .hist .item:hover{background:rgba(255,255,255,.06);border-radius:14px}
+  .hist .item:hover + .item{border-top-color:transparent}
+  .hist .txt{font-size:13.5px;line-height:1.45;color:var(--text);display:-webkit-box;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hist .ts{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:4px}
+  .hist .copy{opacity:0;transition:opacity .15s;font-weight:500}
+  .hist .item:hover .copy,.hist .copy.done{opacity:1}
+  .hist .copy.done{color:var(--green)}
+  .empty{color:var(--faint);font-size:12.5px;line-height:1.5;text-align:center;padding:10px 4px}
+  .credit{color:var(--faint);font-size:12px;text-align:center;margin:6px 0 2px}
+  .credit a{color:var(--muted);text-decoration:none;font-weight:500}
+  .credit a:hover{color:var(--snow)}
 
   /* ---------- dictionary ---------- */
-  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
-  .chip{background:var(--panel2);border:1px solid var(--border2);color:var(--text);
-        font-family:var(--mono);font-size:11px;border-radius:20px;padding:4px 10px;
-        display:flex;align-items:center;gap:6px}
-  .chip u{cursor:pointer;text-decoration:none;color:var(--muted);font-size:12px}
-  .chip u:hover{color:#fff}
-  .addrow{display:flex;gap:8px}
-  .addrow input{flex:1}
-  .pair{display:flex;align-items:center;gap:8px;background:var(--panel2);
-        border:1px solid var(--border);border-radius:7px;padding:7px 10px;margin-bottom:7px;
-        font-family:var(--mono);font-size:11.5px}
-  .pair .h{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
-  .pair .arrow{color:var(--faint)}
-  .pair .m{color:var(--text)}
-  .pair u{margin-left:auto;cursor:pointer;color:var(--muted);text-decoration:none}
-  .pair u:hover{color:#fff}
-  .pairform{display:flex;gap:8px;margin-top:10px}
-  .pairform input{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .chip{display:flex;align-items:center;gap:7px;height:28px;padding:0 6px 0 12px;
+    border-radius:999px;background:var(--glass2);border:1px solid var(--stroke);
+    box-shadow:var(--rim);font-size:12.5px;font-weight:500}
+  .chip u,.pair u{text-decoration:none;cursor:pointer;color:var(--faint);width:18px;height:18px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+  .chip u:hover,.pair u:hover{background:rgba(255,255,255,.12);color:var(--snow)}
+  .addrow,.pairform{display:flex;gap:8px}
+  .addrow input,.pairform input{flex:1;width:auto;min-width:0}
+  .pair{display:flex;align-items:center;gap:9px;padding:9px 6px 9px 12px;margin-bottom:6px;
+    border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);
+    font-size:13px}
+  .pair .h{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+  .pair .arrow{color:var(--faint);font-size:12px}
+  .pair u{margin-left:auto}
+  .pair .when{margin-left:auto;font-size:11.5px;color:var(--faint);white-space:nowrap}
+  .pair .when + u{margin-left:0}
+  .pair .new{font-size:10.5px;font-weight:600;color:var(--ink);background:var(--snow);
+    border-radius:999px;padding:1px 6px}
+  .pairform{margin-top:10px}
 
   /* ---------- forms ---------- */
-  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
-  .row:last-child{margin-bottom:0}
-  .row label{font-size:12.5px}
-  .row .sub{display:block;color:var(--faint);font-size:10.5px;margin-top:2px}
-  input,select,textarea{background:#0d0d0d;border:1px solid var(--border);border-radius:7px;
-    color:var(--text);font-family:var(--mono);font-size:11.5px;padding:8px 10px;outline:none;width:190px}
-  input:focus,select:focus,textarea:focus{border-color:#666666}
-  input[type=checkbox]{width:auto;accent-color:#e5e5e5;transform:scale(1.15)}
-  button.primary{width:100%;padding:11px;border:0;border-radius:8px;background:var(--text);
-    color:#0a0a0a;font-weight:600;font-size:13px;cursor:pointer;font-family:var(--sans)}
-  button.primary:hover{background:#d4d4d4}
-  button.small{background:var(--panel2);border:1px solid var(--border2);color:var(--text);
-    border-radius:7px;padding:8px 14px;font-family:var(--mono);font-size:11px;cursor:pointer}
-  button.small:hover{border-color:#666666}
-  .seg{display:flex;gap:4px;background:#0d0d0d;border:1px solid var(--border);border-radius:8px;padding:3px}
-  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font-family:var(--mono);
-    font-size:10.5px;padding:6px 8px;border-radius:6px;cursor:pointer;letter-spacing:.3px}
-  .seg button.on{background:#222222;color:var(--text);border:1px solid var(--border2)}
-  .seg button:hover{color:var(--text)}
-  .ghostlink{background:none;border:0;color:var(--faint);font-size:11px;cursor:pointer;
-    font-family:var(--mono);text-decoration:underline;text-underline-offset:3px}
-  .ghostlink:hover{color:var(--muted)}
-  .danger{width:100%;padding:10px;border:1px solid var(--border2);border-radius:8px;background:transparent;
-    color:var(--muted);font-family:var(--mono);font-size:11px;cursor:pointer;margin-top:8px}
-  .danger:hover{border-color:#666666;color:var(--text)}
-  #saved{text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--text);height:15px;margin-top:8px}
-  .badge{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;padding:3px 8px;border-radius:4px}
-  .badge.ok{background:#1c1c1c;color:var(--text);border:1px solid var(--border2)}
-  .badge.warn{background:transparent;color:var(--faint);border:1px solid var(--border)}
-  .badge.bad{background:transparent;color:#f87171;border:1px solid #7f1d1d}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0}
+  .row + .row{border-top:1px solid var(--line)}
+  .row:first-of-type{padding-top:2px}.row:last-child{padding-bottom:2px}
+  .row.stack{flex-direction:column;align-items:stretch;gap:10px}
+  .row.flush{border-top:0;padding-top:0}
+  .row label{font-size:13.5px;font-weight:500;color:var(--text)}
+  .row .sub{display:block;color:var(--faint);font-size:11.5px;font-weight:400;margin-top:2px;line-height:1.4}
+  input,select{font-family:var(--sf);font-size:13px;color:var(--snow);outline:none;
+    background:rgba(255,255,255,.07);border:1px solid var(--stroke);border-radius:11px;
+    padding:8px 11px;transition:border-color .15s,background .15s}
+  input::placeholder{color:rgba(255,255,255,.32)}
+  input:focus,select:focus{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.09)}
+  input.wide{width:100%}
+  select{-webkit-appearance:none;appearance:none;padding-right:30px;min-width:150px;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%23ffffff' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 11px center}
+  input[type=number]{width:84px;text-align:right}
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+  input.switch{-webkit-appearance:none;appearance:none;flex:none;width:40px;height:24px;padding:0;
+    border:0;border-radius:999px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;
+    transition:background .2s}
+  input.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;
+    border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);
+    transition:transform .24s cubic-bezier(.3,.8,.4,1)}
+  input.switch:checked{background:var(--green)}
+  input.switch:checked::after{transform:translateX(16px)}
 
-  /* permission rows */
-  .perm{display:flex;align-items:flex-start;gap:12px;padding:12px 0;
-        border-bottom:1px solid var(--border)}
-  .perm:last-child{border:0;padding-bottom:0}
-  .perm:first-child{padding-top:0}
-  .perm .info{flex:1;min-width:0}
-  .perm h3{font-size:13px;font-weight:600;margin-bottom:3px;color:var(--text);
-           font-family:var(--sans);letter-spacing:0;text-transform:none}
-  .perm p{color:var(--muted);font-size:11.5px;line-height:1.55}
-  .perm .actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-  .perm button.small{white-space:nowrap}
+  .btn{height:32px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:500;
+    color:var(--snow);background:var(--glass2);border:1px solid var(--stroke);box-shadow:var(--rim);
+    white-space:nowrap;transition:background .15s,transform .12s}
+  .btn:hover{background:rgba(255,255,255,.14)}
+  .btn:active,.primary:active{transform:scale(.97)}
+  .btn.fill{background:var(--snow);color:var(--ink);border-color:transparent;font-weight:600}
+  .btn.fill:hover{background:#e4e4e4}
+  .btn.grow{flex:1}
+  .primary{width:100%;height:44px;border:0;border-radius:999px;background:var(--snow);
+    color:var(--ink);font-size:14.5px;font-weight:600;transition:background .15s,transform .12s}
+  .primary:hover{background:#e4e4e4}
+  .link{background:none;border:0;color:var(--muted);font-size:12.5px;font-weight:500}
+  .link:hover{color:var(--snow)}
+  #saved{text-align:center;font-size:12.5px;color:var(--muted);min-height:18px;margin-top:10px}
+
+  .badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;flex:none;
+    border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);
+    font-size:11.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}
+  .badge.ok{color:var(--text)}.badge.ok::before{background:var(--green)}
+  .badge.bad::before{background:var(--live)}
+  .badge.warn::before{background:var(--amber)}
+
+  /* settings rows with an icon */
+  .row .ri{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;
+    justify-content:center;background:rgba(255,255,255,.08);border:1px solid var(--stroke);
+    box-shadow:var(--rim);color:var(--snow)}
+  .row .ri svg{width:16px;height:16px}
+  .row .ri + label{flex:1;min-width:0}
+  .row select{max-width:190px}
+  .eyebrow .switch,.eyebrow .badge{margin-left:auto;text-transform:none;letter-spacing:0}
+
+  /* cleanup demo */
+  .demo{border-radius:18px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 1px 10px rgba(0,0,0,.25);padding:11px 12px 12px;margin-bottom:12px}
+  .demo-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .demo-app{display:flex;gap:5px}
+  .demo-app i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.16)}
+  .demo-state{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:11.5px;
+    font-weight:500;color:var(--muted);transition:color .2s}
+  .demo-state b{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}
+  .demo[data-phase=listen] .demo-state b{background:var(--live);animation:pulse 1s ease-in-out infinite}
+  .demo[data-phase=polish] .demo-state{color:#b9ccff}
+  .demo[data-phase=polish] .demo-state b{background:#8fb0ff;box-shadow:0 0 8px #8fb0ff}
+  .demo[data-phase=done] .demo-state{color:var(--green)}
+  .demo[data-phase=done] .demo-state b{background:var(--green)}
+  .demo-field{position:relative;overflow:hidden;min-height:84px;padding:11px 12px;border-radius:12px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+    font-size:13.5px;line-height:1.55;color:var(--text)}
+  .demo-field::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;pointer-events:none;
+    background:linear-gradient(100deg, transparent, rgba(143,176,255,.22), transparent);opacity:0}
+  .demo[data-phase=polish] .demo-field::after{opacity:1;animation:sweep .9s ease-in-out}
+  @keyframes sweep{from{left:-60%}to{left:115%}}
+  .caret{display:inline-block;width:2px;height:1.1em;margin-left:1px;vertical-align:-2px;
+    background:var(--snow);animation:blink 1s steps(1) infinite}
+  .demo[data-phase=done] .caret,.demo[data-phase=polish] .caret{display:none}
+  @keyframes blink{50%{opacity:0}}
+  .chg s,.chg ins{display:inline-block;white-space:pre;overflow:hidden;vertical-align:top;
+    text-decoration:none;border-radius:4px}
+  .chg s{max-width:14em;transition:max-width .45s cubic-bezier(.4,0,.2,1),opacity .35s,color .25s}
+  .chg ins{max-width:0;opacity:0;transition:max-width .45s .12s cubic-bezier(.4,0,.2,1),opacity .35s .12s,background .8s}
+  .demo-field.mark .chg s{color:#ff8a80;text-decoration:line-through;text-decoration-color:rgba(255,138,128,.8);
+    background:rgba(255,90,78,.12)}
+  .demo-field.swap .chg s{max-width:0;opacity:0}
+  .demo-field.swap .chg ins{max-width:14em;opacity:1;background:rgba(48,209,88,.18)}
+  .demo-field.settle .chg ins{background:transparent}
+  .demo-legend{display:flex;gap:12px;margin-top:9px;font-size:11px;color:var(--faint)}
+  .demo-legend span{display:inline-flex;align-items:center;gap:5px}
+  .demo-legend i{width:9px;height:9px;border-radius:3px}
+  .levels{margin-top:10px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.06)}
+  .levels b{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+  .levels span{font-size:12px;color:var(--muted);line-height:1.5}
+  .note{margin-top:10px;font-size:12px;line-height:1.45;color:var(--amber)}
+  .note:empty{display:none}
+  .credit-line{margin-top:8px;font-size:12px;line-height:1.45;color:var(--muted)}
+  .credit-line b{color:var(--text);font-weight:600}
+  .credit-line:empty{display:none}
+
+  /* an API key already saved: masked, with a confirm step before editing */
+  .keybox{position:relative}
+  .keybox input.locked{color:var(--faint);letter-spacing:2px}
+  .keybox .edit{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:26px;padding:0 11px}
+  .confirm{border-radius:14px;background:rgba(255,179,64,.07);border:1px solid rgba(255,179,64,.25);
+    padding:11px 12px 12px}
+  .confirm p{font-size:12.5px;line-height:1.5;color:var(--text);margin-bottom:10px}
+  .confirm .btnrow{margin:0}
+
+  /* save bar: slides up once something changes */
+  .savebar{position:sticky;bottom:0;height:0;margin-top:72px;z-index:5}
+  .savebar .in{position:absolute;left:-16px;right:-16px;bottom:-18px;padding:26px 16px 16px;
+    display:flex;align-items:center;gap:12px;
+    background:linear-gradient(to top, rgba(17,17,18,.98) 68%, rgba(17,17,18,0));
+    transform:translateY(105%);opacity:0;pointer-events:none;
+    transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .22s}
+  .savebar.show .in{transform:none;opacity:1;pointer-events:auto}
+  .savebar #saved{flex:1;margin:0;min-height:0;text-align:left;font-size:12.5px;color:var(--muted)}
+  .savebar .primary{width:auto;height:40px;padding:0 26px;font-size:14px;font-weight:650;
+    box-shadow:0 0 0 4px rgba(255,255,255,.16), 0 8px 26px rgba(255,255,255,.2)}
+  .savebar .primary::after{content:" changes"}
+
+  /* permissions */
+  .permsum{display:flex;align-items:center;gap:10px;width:100%;padding:2px 0;background:none;border:0;
+    color:var(--text);text-align:left;font:500 13.5px var(--sf)}
+  .permsum span{flex:1;color:var(--muted);font-weight:400;font-size:12.5px;line-height:1.45}
+  .permsum .chev{flex:none;color:var(--faint);font-size:16px;transition:transform .2s}
+  .permsum.open .chev{transform:rotate(90deg)}
+  #perm-details{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .perm.ok .actions{display:none}
+  .perm.ok p{margin-bottom:0}
+  .perm{padding:12px 0}
+  .perm + .perm{border-top:1px solid var(--line)}
+  .perm:first-of-type{padding-top:2px}
+  .perm .top{display:flex;align-items:center;gap:10px}
+  .perm h3{font-size:13.5px;font-weight:600}
+  .perm .top .badge{margin-left:auto}
+  .perm p{color:var(--faint);font-size:12px;line-height:1.45;margin:3px 0 9px}
+  .perm .actions{display:flex;gap:6px}
+  .permfoot{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+  #perm-hint{color:var(--faint);font-size:12px;line-height:1.45;margin-top:10px;min-height:0}
+  #perm-hint:empty{display:none}
+
+  /* account */
+  .fields{border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--stroke);
+    box-shadow:var(--rim);overflow:hidden;margin-bottom:10px}
+  .fields input{width:100%;border:0;border-radius:0;background:transparent;padding:12px 14px;font-size:13.5px}
+  .fields input:focus{background:rgba(255,255,255,.04)}
+  .fields input + input{border-top:1px solid var(--line)}
+  .btnrow{display:flex;gap:8px}
+  #acct-msg{color:var(--muted);font-size:12px;text-align:center;min-height:16px;margin-top:10px}
+  .who{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .who label{font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .who .badge{margin-left:auto}
 
   /* ---------- about ---------- */
-  .about p{color:var(--muted);line-height:1.65;font-size:12.5px;margin-bottom:10px}
-  .kv{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;
-      padding:7px 0;border-bottom:1px solid var(--border);color:var(--muted)}
-  .kv:last-child{border:0}
-  .kv b{color:var(--text);font-weight:500}
-  footer{font-family:var(--mono);font-size:9.5px;color:var(--faint);text-align:center;padding:8px 0 12px}
+  .about-hero{position:relative;overflow:hidden;text-align:center;padding:30px 20px 22px;border-radius:28px}
+  .about-hero::before{content:"";position:absolute;left:50%;top:-70px;width:300px;height:240px;
+    transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(closest-side, rgba(255,236,214,.13), transparent)}
+  .logo{position:relative;width:78px;height:78px;margin:0 auto 16px;border-radius:22px;
+    background:var(--ink);border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 0 0 7px rgba(255,255,255,.035), 0 16px 40px rgba(0,0,0,.5),
+      0 0 46px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.14);
+    display:flex;align-items:center;justify-content:center;gap:5.4px}
+  .logo i{display:block;width:8.2px;border-radius:5px;background:var(--snow)}
+  .logo i:nth-child(1){height:16px}.logo i:nth-child(2){height:32px}.logo i:nth-child(3){height:24px}
+  .logo.talk i{animation:talk .62s ease-in-out 3}
+  .logo.talk i:nth-child(2){animation-delay:.1s}.logo.talk i:nth-child(3){animation-delay:.2s}
+  @keyframes talk{50%{transform:scaleY(.42)}}
+  .about-hero h2{font-size:28px;font-weight:700;letter-spacing:-.9px}
+  .about-hero .tag{font-size:13px;color:var(--faint);margin-top:3px}
+  .promise{font-size:20px;font-weight:680;letter-spacing:-.55px;line-height:1.22;margin:20px 4px 9px;
+    background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.66));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .about-hero p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 6px}
+  .vpill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;margin-top:16px;
+    border-radius:999px;background:var(--glass);border:1px solid var(--stroke);box-shadow:var(--rim);
+    font:500 11.5px var(--sf);color:var(--muted);transition:background .15s,color .15s}
+  .vpill b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  button.vpill:hover{background:rgba(255,255,255,.1);color:var(--text)}
+  .vpill .sep{opacity:.4}
+
+  .update{position:relative;overflow:hidden;margin:18px 0 0;padding:13px 13px 13px 14px;text-align:left;
+    border-radius:18px;border:1px solid rgba(143,176,255,.38);
+    background:linear-gradient(135deg, rgba(110,150,255,.2), rgba(110,150,255,.06) 60%, rgba(255,255,255,.04));
+    box-shadow:0 0 0 4px rgba(110,150,255,.07), 0 10px 30px rgba(60,90,200,.18), inset 0 1px 0 rgba(255,255,255,.12);
+    display:flex;align-items:center;gap:12px}
+  .update::after{content:"";position:absolute;top:0;bottom:0;width:60%;left:-70%;pointer-events:none;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.1), transparent);
+    animation:sheen 3.6s ease-in-out infinite}
+  @keyframes sheen{0%,35%{left:-70%}75%,100%{left:120%}}
+  .update .ico{width:34px;height:34px;border-radius:11px;color:#b9ccff;
+    background:rgba(143,176,255,.16);border-color:rgba(143,176,255,.3)}
+  .update .ico svg{width:18px;height:18px}
+  .update .txt{flex:1;min-width:0}
+  .update .txt small{display:block;font-size:10.5px;font-weight:650;letter-spacing:.7px;
+    text-transform:uppercase;color:#b9ccff}
+  .update .txt b{display:block;font-size:14.5px;font-weight:650;letter-spacing:-.25px;margin-top:2px}
+  .update .txt span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .update .btn{position:relative;z-index:1}
+
+  #tabs button{position:relative}
+  #tabs button.dot::after{content:"";position:absolute;top:6px;right:12px;width:6px;height:6px;
+    border-radius:50%;background:#8fb0ff;box-shadow:0 0 8px #8fb0ff}
+
+  .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    padding:22px;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .2s;
+    border-radius:var(--radius);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .sheet.on{opacity:1;pointer-events:auto}
+  .sheet .box{width:100%;max-height:100%;display:flex;flex-direction:column;border-radius:24px;
+    background:rgba(30,30,32,.92);border:1px solid rgba(255,255,255,.13);
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.1);
+    transform:translateY(10px) scale(.97);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .sheet.on .box{transform:none}
+  .sheet .head{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+  .sheet .head small{font-size:10.5px;font-weight:650;letter-spacing:.7px;text-transform:uppercase;color:#b9ccff}
+  .sheet .head h3{font-size:19px;font-weight:700;letter-spacing:-.45px;margin-top:4px}
+  .sheet .head span{display:block;font-size:12px;color:var(--faint);margin-top:2px}
+  .sheet .x{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;border:0;
+    background:rgba(255,255,255,.08);color:var(--muted);font-size:15px;line-height:1}
+  .sheet .x:hover{background:rgba(255,255,255,.15);color:var(--snow)}
+  .notes{flex:1;overflow-y:auto;padding:14px 18px 4px;font-size:13px;line-height:1.55;color:var(--muted);
+    user-select:text;-webkit-user-select:text}
+  .notes::-webkit-scrollbar{width:0}
+  .notes p{margin-bottom:10px}
+  .notes h4{font-size:13.5px;font-weight:650;color:var(--text);margin:14px 0 6px}
+  .notes h4:first-child{margin-top:0}
+  .notes ul{list-style:none;margin:0 0 10px}
+  .notes li{position:relative;padding-left:16px;margin-bottom:7px}
+  .notes li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;
+    background:rgba(255,255,255,.4)}
+  .notes b{color:var(--text);font-weight:600}
+  .notes code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;border-radius:5px;
+    background:rgba(255,255,255,.08);color:var(--text)}
+  .notes a{color:#b9ccff;text-decoration:none;cursor:pointer}
+  .notes a:hover{text-decoration:underline}
+  .sheet .foot{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+
+  .eng{display:flex;align-items:center;gap:12px}
+  .ico{flex:none;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;
+    justify-content:center;background:rgba(255,255,255,.08);border:1px solid var(--stroke);
+    box-shadow:var(--rim);color:var(--snow)}
+  .ico svg{width:20px;height:20px}
+  .eng .txt{flex:1;min-width:0}
+  .eng .txt b{display:block;font-size:16px;font-weight:650;letter-spacing:-.3px}
+  .eng .txt span{display:block;font-size:12px;color:var(--faint);margin-top:1px;line-height:1.4}
+  .livedot{display:inline-flex;align-items:center;gap:6px;margin-left:auto;text-transform:none;
+    letter-spacing:0;font-size:11.5px;font-weight:500;color:var(--green)}
+  .livedot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 3px rgba(48,209,88,.18);animation:pulse 2.4s ease-in-out infinite}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+  .tags .badge{height:24px}
+  .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12.5px;
+    padding:10px 0 0;margin-top:10px;border-top:1px solid var(--line);color:var(--faint)}
+  .kv b,.kv button{color:var(--text);font-weight:500;text-align:right;font-size:12.5px}
+  .kv button{background:none;border:0;padding:0}
+  .kv button:hover{color:var(--snow);text-decoration:underline;text-underline-offset:3px}
+
+  .feats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .feat{padding:13px 12px 12px;border-radius:17px;background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.065)}
+  .feat .ico{width:32px;height:32px;border-radius:10px;margin-bottom:10px}
+  .feat .ico svg{width:17px;height:17px}
+  .feat b{display:block;font-size:13px;font-weight:600;letter-spacing:-.15px}
+  .feat span{display:block;font-size:11.5px;color:var(--faint);line-height:1.42;margin-top:3px}
+
+  .soon{position:relative;overflow:hidden;border-color:rgba(255,255,255,.14)}
+  .soon::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(70% 60% at 100% 0%, rgba(120,160,255,.16), transparent 70%),
+      radial-gradient(60% 50% at 0% 100%, rgba(255,170,110,.11), transparent 70%)}
+  .soon > *{position:relative}
+  .soonbadge{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:999px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-size:11px;font-weight:600;
+    letter-spacing:.6px;text-transform:uppercase;color:var(--snow)}
+  .soonbadge::before{content:"";width:6px;height:6px;border-radius:50%;background:#8fb0ff;
+    box-shadow:0 0 8px #8fb0ff;animation:pulse 1.8s ease-in-out infinite}
+  .soon h3{font-size:19px;font-weight:680;letter-spacing:-.5px;line-height:1.25;margin:13px 0 7px}
+  .soon p{color:var(--muted);font-size:13px;line-height:1.55}
+  .soon p b{color:var(--text);font-weight:600}
+  .soon .tags{margin:14px 0 0}
+  .also{color:var(--faint);font-size:12px;line-height:1.5;margin-top:14px;padding-top:12px;
+    border-top:1px solid var(--line)}
+
+  .about-foot{padding:4px 4px 0}
+  .about-foot .kv:first-child{border-top:0;margin-top:0}
+  .quit{width:100%;height:38px;margin-top:14px;border-radius:999px;background:rgba(255,90,78,.1);
+    border:1px solid rgba(255,90,78,.22);color:#ff8a80;font-size:13px;font-weight:600;
+    transition:background .15s}
+  .quit:hover{background:rgba(255,90,78,.18)}
+
+  #tab-about.enter > *{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  #tab-about.enter > :nth-child(2){animation-delay:.07s}
+  #tab-about.enter > :nth-child(3){animation-delay:.14s}
+  #tab-about.enter > :nth-child(4){animation-delay:.21s}
+  #tab-about.enter > :nth-child(5){animation-delay:.28s}
+
+  @media (prefers-reduced-motion){
+    .tab.on,body.intro #tab-home > *,body.intro header,body.intro nav.seg,.flash,
+    #tab-about.enter > *,.logo.talk i{animation:none}
+    body.rec .state b{animation:none}.col i{transition:none}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo"><i></i><i></i><i></i></div>
-  <h1>koovu</h1>
-  <div class="live"><b></b>LISTENING</div>
+  <div class="badgemark"><i></i><i></i><i></i></div>
+  <h1>Koovu</h1>
+  <div class="state"><b></b><span id="state-text">Ready</span></div>
 </header>
-<div class="hatchband"></div>
 
-<nav>
+<nav class="seg" id="tabs">
   <button class="on" data-tab="home">Home</button>
   <button data-tab="dict">Dictionary</button>
   <button data-tab="settings">Settings</button>
@@ -177,226 +491,621 @@
 <!-- ================= HOME ================= -->
 <section class="tab on" id="tab-home">
   <div class="card hero">
-    <div class="corner tl"></div><div class="corner tr"></div>
-    <div class="corner bl"></div><div class="corner br"></div>
-    <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="big"><span id="s-today">0</span><small>words spoken today</small></div>
+    <div class="eyebrow">Today<span class="aside" id="today-date"></span></div>
+    <canvas id="bars"></canvas>
+    <div class="headline"><span id="s-today">0</span> <span id="s-today-unit">words,</span><br>
+      <span class="dim">spoken today.</span></div>
     <div class="statrow">
-      <div class="stat"><b id="s-streak">0</b><span>day streak</span></div>
-      <div class="stat"><b id="s-sessions">0</b><span>dictations</span></div>
-      <div class="stat"><b id="s-total">0</b><span>total words</span></div>
+      <div class="stat"><b id="s-streak">0</b><span>Day streak</span></div>
+      <div class="stat"><b id="s-sessions">0</b><span>Dictations</span></div>
+      <div class="stat"><b id="s-total">0</b><span>Total words</span></div>
     </div>
   </div>
-  <p class="hint" id="hotkey-hint">tap <kbd>left ctrl</kbd> in any text field · talk · tap again</p>
+  <p class="hint"><span id="hotkey-hint"></span><br><span id="engine-hint"></span></p>
   <div class="card">
-    <h2>Recent</h2>
-    <div class="hist" id="hist"><div class="empty">Nothing yet — tap your hotkey and say something.</div></div>
+    <div class="eyebrow">This week<span class="aside" id="time-saved"
+      title="Compared with typing at 40 words per minute."></span></div>
+    <div class="chart" id="chart"></div>
   </div>
-  <p class="hint" style="margin-top:14px">
-    Made with ♥ by
-    <a href="#" onclick="openUrl('https://github.com/iamyogesh2001');return false"
-       style="color:inherit;text-decoration:underline">Yogesh</a>
-  </p>
+  <div class="card">
+    <div class="eyebrow">Recent</div>
+    <div class="hist" id="hist"><div class="empty">Nothing yet. Press your hotkey and say something.</div></div>
+    <button class="more" id="more" style="display:none" onclick="openHistory()">More <span id="more-count"></span></button>
+  </div>
 </section>
 
 <!-- ================= DICTIONARY ================= -->
 <section class="tab" id="tab-dict">
   <div class="card">
-    <h2>Your words</h2>
+    <div class="eyebrow">Learned automatically<span class="aside" id="learned-count"></span></div>
+    <div class="row" style="padding-top:0">
+      <label>Learn from my fixes<span class="sub">After a dictation, fix a misheard word right in the text. Koovu notices and gets it right next time.</span></label>
+      <input type="checkbox" class="switch" id="f-autolearn">
+    </div>
+    <div id="learned" style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Your words</div>
+    <p class="lede">Names, brands, and jargon Koovu should always spell right.</p>
     <div class="chips" id="chips"></div>
     <div class="addrow">
-      <input id="d-word" placeholder="name, jargon, brand…">
-      <button class="small" onclick="addWord()">Add</button>
+      <input id="d-word" placeholder="Add a word or name" onkeydown="if(event.key==='Enter')addWord()">
+      <button class="btn fill" onclick="addWord()">Add</button>
     </div>
   </div>
   <div class="card">
-    <h2>Corrections — teach Koovu</h2>
-    <div id="pairs"><div class="empty">When Koovu mishears a word, teach it here. Applied to every future dictation.</div></div>
+    <div class="eyebrow">Corrections</div>
+    <p class="lede">When Koovu mishears something, teach it here. It applies to every dictation after.</p>
+    <div id="pairs"></div>
     <div class="pairform">
-      <input id="d-heard" placeholder="Koovu heard…">
-      <input id="d-meant" placeholder="you meant…">
-      <button class="small" onclick="addPair()">Teach</button>
+      <input id="d-heard" placeholder="Koovu heard">
+      <input id="d-meant" placeholder="You meant" onkeydown="if(event.key==='Enter')addPair()">
+      <button class="btn fill" onclick="addPair()">Teach</button>
     </div>
   </div>
 </section>
 
 <!-- ================= SETTINGS ================= -->
 <section class="tab" id="tab-settings">
-  <div class="card" id="perms-card">
-    <h2>Permissions</h2>
-    <p style="color:var(--muted);font-size:11.5px;line-height:1.55;margin:-4px 0 12px">
-      Enable <b id="perm-host" style="color:var(--text)">Koovu</b> in each list below.
-      If Koovu isn't visible yet, tap <b style="color:var(--text)">Request access</b> first —
-      macOS only lists apps after they ask.
-    </p>
-    <div class="perm">
-      <div class="info">
-        <h3>Microphone</h3>
-        <p>Hear your voice for dictation.</p>
-      </div>
-      <div class="actions">
-        <span class="badge warn" id="b-perm-mic">CHECKING…</span>
-        <button class="small" onclick="requestMic()">Request access</button>
-        <button class="small" onclick="openPane('mic')">Open Settings</button>
-      </div>
-    </div>
-    <div class="perm">
-      <div class="info">
-        <h3>Accessibility</h3>
-        <p>Insert transcribed text into any app (Cursor, Notes, etc.).</p>
-      </div>
-      <div class="actions">
-        <span class="badge warn" id="b-perm-ax">CHECKING…</span>
-        <button class="small" onclick="requestAx()">Request access</button>
-        <button class="small" onclick="openPane('ax')">Open Settings</button>
-      </div>
-    </div>
-    <div class="perm">
-      <div class="info">
-        <h3>Hotkey</h3>
-        <p>Catch Left Ctrl globally. Needs Accessibility and Input Monitoring.</p>
-      </div>
-      <div class="actions">
-        <span class="badge warn" id="b-perm-hotkey">CHECKING…</span>
-        <button class="small" onclick="requestAx()">Request access</button>
-        <button class="small" onclick="openPane('ax')">Open Settings</button>
-      </div>
-    </div>
-    <div class="perm">
-      <div class="info">
-        <h3>Input monitoring</h3>
-        <p><strong>Required</strong> for the hotkey. Turn Koovu on, then quit and reopen.</p>
-      </div>
-      <div class="actions">
-        <span class="badge warn" id="b-perm-input">CHECKING…</span>
-        <button class="small" onclick="requestInput()">Allow</button>
-        <button class="small" onclick="openPane('input')">Open Settings</button>
-      </div>
-    </div>
-    <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <button class="small" onclick="refreshPerms()">Refresh status</button>
-      <button class="small" onclick="resetMic()">Reset microphone permission</button>
-      <span id="perm-hint" style="font-family:var(--mono);font-size:10px;color:var(--faint)"></span>
-    </div>
+  <div class="card">
+    <div class="eyebrow">Dictation</div>
+    <div class="row">
+      <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span>
+      <label>Engine<span class="sub" id="engine-sub"></span></label>
+      <select id="f-engine">
+        <option value="local_batch">On-device</option>
+        <option value="groq_batch">Groq Whisper</option>
+        <option value="deepgram_live">Deepgram Live</option>
+      </select></div>
+    <div class="row" id="local-status-row" style="display:none">
+      <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2.2"/><path d="M2.5 19.5h19"/></svg></span>
+      <label>Local model<span class="sub">Whisper Large v3 Turbo, running on your Mac.</span></label>
+      <span class="badge warn" id="b-local">Not ready</span></div>
+    <div class="row">
+      <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>
+      <label>Microphone<span class="sub" id="mic-sub">Koovu picks the mic that works best.</span></label>
+      <select id="f-mic"><option value="">Automatic</option></select></div>
+    <div class="row">
+      <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg></span>
+      <label>Hotkey<span class="sub" id="hotkey-sub"></span></label>
+      <select id="f-hotkey">
+        <option value="f5">F5</option><option value="f6">F6</option><option value="f7">F7</option>
+        <option value="f8">F8</option><option value="f9">F9</option><option value="f10">F10</option>
+        <option value="f11">F11</option><option value="f12">F12</option>
+        <option value="left_ctrl">Left Control</option><option value="right_ctrl">Right Control</option>
+        <option value="left_alt">Left Option</option><option value="right_alt">Right Option</option>
+        <option value="left_cmd">Left Command</option><option value="right_cmd">Right Command</option>
+      </select></div>
+    <div class="row">
+      <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.5L4.8 15.6a1.6 1.6 0 0 1 2.5-2L9 15"/></svg></span>
+      <label>Mode</label>
+      <select id="f-mode">
+        <option value="both">Hold, or double-tap</option>
+        <option value="toggle">Tap to start and stop</option>
+        <option value="double">Double-tap to start</option>
+        <option value="hold">Hold to talk</option>
+      </select></div>
   </div>
+
   <div class="card" id="account-card">
-    <h2>Account · sync across Macs</h2>
+    <div class="eyebrow">Account<span class="badge" id="acct-badge">Not signed in</span></div>
     <div id="acct-out">
-      <div class="row"><input type="email" id="a-email" placeholder="email" style="width:100%"></div>
-      <div class="row"><input type="password" id="a-pass" placeholder="password (min 8 chars)" style="width:100%"></div>
-      <div class="row" style="gap:8px">
-        <button class="small" style="flex:1" onclick="acctSignIn()">Sign in</button>
-        <button class="small" style="flex:1" onclick="acctSignUp()">Create account</button>
+      <div id="acct-email-step">
+        <p class="lede">Sign in to sync your settings and dictionary with Koovu on your iPhone and other Macs. No password needed: we email you a code.</p>
+        <div class="fields">
+          <input type="email" id="a-email" placeholder="Email"
+                 onkeydown="if(event.key==='Enter')acctSend(false)">
+        </div>
+        <div class="btnrow">
+          <button class="btn fill grow" onclick="acctSend(false)">Email me a code</button>
+        </div>
       </div>
-      <div class="row" style="justify-content:center;margin-top:2px">
-        <button class="ghostlink" onclick="acctForgot()">Forgot password?</button>
+      <div id="acct-code-step" style="display:none">
+        <p class="lede">Enter the 6-digit code we sent to <b id="a-sent"></b>.</p>
+        <div class="fields">
+          <input type="text" id="a-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                 placeholder="000000" oninput="acctCodeInput()"
+                 style="font-size:18px;letter-spacing:8px;text-align:center">
+        </div>
+        <div class="btnrow">
+          <button class="btn fill grow" id="a-verify" onclick="acctVerify()">Verify</button>
+          <button class="btn grow" id="a-resend" onclick="acctSend(true)">Send a new code</button>
+        </div>
+        <div style="text-align:center;margin-top:10px">
+          <button class="link" onclick="acctStep(false)">Use a different email</button>
+        </div>
       </div>
     </div>
     <div id="acct-in" style="display:none">
-      <div class="row"><label id="a-who">—</label>
-        <span class="badge ok">SYNCED</span></div>
-      <div class="row" style="gap:8px">
-        <button class="small" style="flex:1" onclick="acctSync()">Sync now</button>
-        <button class="small" style="flex:1" onclick="acctSignOut()">Sign out</button>
+      <div class="who"><label id="a-who"></label><span class="badge ok">Synced</span></div>
+      <div class="btnrow">
+        <button class="btn grow" onclick="acctSync()">Sync now</button>
+        <button class="btn grow" onclick="acctSignOut()">Sign out</button>
       </div>
     </div>
-    <div id="acct-msg" style="font-family:var(--mono);font-size:10.5px;color:var(--muted);
-         min-height:14px;margin-top:6px;text-align:center"></div>
+    <div id="acct-msg"></div>
   </div>
-  <div class="card">
-    <h2>Engine</h2>
-    <div class="row"><label>Engine<span class="sub" id="engine-sub">Live types words as you speak</span></label>
-      <select id="f-engine">
-        <option value="local_batch">On-device (private, no key)</option>
-        <option value="groq_batch">Batch (Groq Whisper)</option>
-        <option value="deepgram_live">Live (Deepgram)</option>
-      </select></div>
-    <div class="row" id="local-status-row" style="display:none">
-      <label>Local model<span class="sub">whisper-large-v3-turbo · runs on your Mac</span></label>
-      <span class="badge warn" id="b-local">NOT READY</span></div>
-  </div>
-  <div class="card">
-    <h2>Connection</h2>
-    <div class="row"><label>Groq API key<span class="sub">console.groq.com/keys — free · cleanup brain</span></label>
-      <span class="badge warn" id="b-key">MISSING</span></div>
-    <div class="row"><input type="password" id="f-key" placeholder="gsk_…" style="width:100%"></div>
-    <div class="row"><label>Deepgram API key<span class="sub">console.deepgram.com — $200 free · live ears</span></label>
-      <span class="badge warn" id="b-dg">MISSING</span></div>
-    <div class="row"><input type="password" id="f-dgkey" placeholder="deepgram key…" style="width:100%"></div>
-  </div>
-  <div class="card">
-    <h2>Control</h2>
-    <div class="row"><label>Hotkey</label>
-      <select id="f-hotkey">
-        <option value="left_ctrl">Left Ctrl</option><option value="right_ctrl">Right Ctrl</option>
-        <option value="right_alt">Right Option</option><option value="right_cmd">Right Cmd</option>
-        <option value="f8">F8</option><option value="f9">F9</option>
-      </select></div>
-    <div class="row"><label>Mode</label>
-      <select id="f-mode">
-        <option value="toggle">Tap to start / stop</option>
-        <option value="hold">Hold to talk</option>
-      </select></div>
-    <div class="row"><label>Max seconds<span class="sub">per dictation · up to 480</span></label>
-      <input type="number" id="f-max" min="10" max="480"></div>
-    <div class="row"><label>Sounds</label><input type="checkbox" id="f-sounds"></div>
-  </div>
-  <div class="card">
-    <h2>Output</h2>
-    <div class="row"><label>Style<span class="sub">Tanglish keeps Tamil in English letters</span></label>
-      <select id="f-style"><option value="auto">Auto</option><option value="tanglish">Tanglish</option></select></div>
-    <div class="row"><label>AI cleanup<span class="sub">punctuation, fillers, formatting</span></label>
-      <input type="checkbox" id="f-cleanup"></div>
-    <div class="row" id="cleanup-level-row"><label>Cleanup intensity<span class="sub">Light keeps your natural voice</span></label>
+
+  <div class="card" id="cleanup-card">
+    <div class="eyebrow">Cleanup<input type="checkbox" class="switch" id="f-cleanup" title="Turn cleanup on or off"></div>
+    <p class="lede">Talk the way you talk. When you stop, a fast AI model reads the text (never your audio), adds punctuation, drops the filler, and spells your dictionary words right. Then Koovu types the clean version.</p>
+    <div class="demo" id="demo" data-phase="listen">
+      <div class="demo-top">
+        <span class="demo-app"><i></i><i></i><i></i></span>
+        <span class="demo-state"><b></b><span id="demo-state">Listening</span></span>
+      </div>
+      <div class="demo-field" id="demo-field"><span id="demo-text"></span><span class="caret"></span></div>
+      <div class="demo-legend">
+        <span><i style="background:rgba(255,90,78,.45)"></i>Removed</span>
+        <span><i style="background:rgba(48,209,88,.45)"></i>Fixed</span>
+        <button class="link" style="margin-left:auto;font-size:11.5px" onclick="playDemo(true)">Replay</button>
+      </div>
+    </div>
+    <div id="cleanup-level-row">
       <div class="seg" id="f-cleanup-level">
-        <button type="button" data-level="light" class="on">Light</button>
-        <button type="button" data-level="medium">Medium</button>
-        <button type="button" data-level="heavy">Heavy</button>
-      </div></div>
+        <button type="button" data-level="light">Light</button>
+        <button type="button" data-level="medium" class="on">Medium</button>
+        <button type="button" data-level="heavy">Advanced</button>
+      </div>
+      <div class="levels"><b id="cleanup-level-name">Medium</b><span id="cleanup-level-sub"></span></div>
+    </div>
+    <div class="note" id="cleanup-note"></div>
+    <div class="row" style="margin-top:6px">
+      <label>Style<span class="sub" id="style-sub"></span></label>
+      <select id="f-style">
+        <option value="auto">Automatic</option>
+        <option value="professional">Professional</option>
+        <option value="casual">Casual</option>
+        <option value="enthusiastic">Enthusiastic</option>
+      </select></div>
   </div>
-  <button class="primary" onclick="save()">Save changes</button>
-  <div id="saved"></div>
+
+  <div class="card">
+    <div class="eyebrow">Controls</div>
+    <div class="row"><label>Max length<span class="sub" id="max-sub">Recording stops here and the text is typed.</span></label>
+      <select id="f-max">
+        <option value="60">1 minute</option>
+        <option value="120">2 minutes</option>
+        <option value="300">5 minutes</option>
+        <option value="600">10 minutes</option>
+        <option value="1800">30 minutes</option>
+        <option value="3600">1 hour</option>
+      </select></div>
+    <div class="row"><label>Sounds<span class="sub">A short sound when recording starts, stops, or fails.</span></label>
+      <input type="checkbox" class="switch" id="f-sounds"></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">API keys</div>
+    <div class="row stack" id="groq-key-row">
+      <div style="display:flex;align-items:center;gap:10px">
+        <label>Groq<span class="sub">Free at console.groq.com. Powers cleanup.</span></label>
+        <span class="badge" id="b-key" style="margin-left:auto">Missing</span></div>
+      <div class="keybox">
+        <input type="password" id="f-key" class="wide" placeholder="gsk_…">
+        <button class="btn edit" id="f-key-edit" style="display:none" onclick="keyEdit('f-key')">Change</button>
+      </div>
+      <div class="confirm" id="f-key-ask" style="display:none">
+        <p>Koovu already has a Groq key, and it's active. Replacing it removes the current one for good. Continue?</p>
+        <div class="btnrow">
+          <button class="btn grow" onclick="keyCancel('f-key')">Keep the current key</button>
+          <button class="btn fill grow" onclick="keyConfirm('f-key')">Replace it</button>
+        </div>
+      </div>
+    </div>
+    <div class="row stack" id="dg-key-row">
+      <div style="display:flex;align-items:center;gap:10px">
+        <label>Deepgram<span class="sub">$200 free credit at console.deepgram.com. Powers live typing.</span></label>
+        <span class="badge" id="b-dg" style="margin-left:auto">Missing</span></div>
+      <div class="keybox">
+        <input type="password" id="f-dgkey" class="wide" placeholder="Deepgram key">
+        <button class="btn edit" id="f-dgkey-edit" style="display:none" onclick="keyEdit('f-dgkey')">Change</button>
+      </div>
+      <div class="confirm" id="f-dgkey-ask" style="display:none">
+        <p>Koovu already has a Deepgram key, and it's active. Replacing it removes the current one for good. Continue?</p>
+        <div class="btnrow">
+          <button class="btn grow" onclick="keyCancel('f-dgkey')">Keep the current key</button>
+          <button class="btn fill grow" onclick="keyConfirm('f-dgkey')">Replace it</button>
+        </div>
+      </div>
+      <div class="credit-line" id="dg-balance"></div>
+    </div>
+  </div>
+
+  <div class="card" id="perms-card">
+    <div class="eyebrow">Permissions<span class="badge" id="perm-badge">Checking…</span></div>
+    <button class="permsum" id="perm-toggle" onclick="togglePerms()">
+      <span id="perm-sum">Checking what Koovu is allowed to do…</span><b class="chev">›</b></button>
+    <div id="perm-details" style="display:none">
+      <p class="lede">Turn on <b id="perm-host" style="color:var(--text);font-weight:600">Koovu</b> in each list.
+        If it isn't listed yet, click Request access first. macOS only lists apps after they ask.</p>
+      <div class="perm">
+        <div class="top"><h3>Microphone</h3><span class="badge" id="b-perm-mic">Checking…</span></div>
+        <p>Hears your voice for dictation.</p>
+        <div class="actions">
+          <button class="btn" onclick="requestMic()">Request access</button>
+          <button class="btn" onclick="openPane('mic')">Open Settings</button>
+        </div>
+      </div>
+      <div class="perm">
+        <div class="top"><h3>Accessibility</h3><span class="badge" id="b-perm-ax">Checking…</span></div>
+        <p>Types your words into any app, like Notes, Mail, or Cursor.</p>
+        <div class="actions">
+          <button class="btn" onclick="requestAx()">Request access</button>
+          <button class="btn" onclick="openPane('ax')">Open Settings</button>
+        </div>
+      </div>
+      <div class="perm">
+        <div class="top"><h3>Hotkey</h3><span class="badge" id="b-perm-hotkey">Checking…</span></div>
+        <p>Catches your hotkey in every app. Needs Accessibility and Input Monitoring.</p>
+        <div class="actions">
+          <button class="btn" onclick="requestAx()">Request access</button>
+          <button class="btn" onclick="openPane('ax')">Open Settings</button>
+        </div>
+      </div>
+      <div class="perm">
+        <div class="top"><h3>Input Monitoring</h3><span class="badge" id="b-perm-input">Checking…</span></div>
+        <p>Required for the hotkey. Turn Koovu on, then quit and reopen it.</p>
+        <div class="actions">
+          <button class="btn" onclick="requestInput()">Allow</button>
+          <button class="btn" onclick="openPane('input')">Open Settings</button>
+        </div>
+      </div>
+      <div class="permfoot">
+        <button class="btn" onclick="refreshPerms()">Refresh</button>
+        <button class="btn" onclick="resetMic()">Reset microphone permission</button>
+      </div>
+    </div>
+    <div id="perm-hint"></div>
+  </div>
+
+  <div class="savebar" id="savebar">
+    <div class="in"><div id="saved"></div><button class="primary" onclick="save()">Save</button></div>
+  </div>
 </section>
 
 <!-- ================= ABOUT ================= -->
 <section class="tab" id="tab-about">
-  <div class="card about">
+  <div class="card about-hero">
+    <div class="logo" id="about-logo"><i></i><i></i><i></i></div>
     <h2>Koovu</h2>
-    <p>Voice → polished text, everywhere on your Mac. Built for accents the big tools ignore — Indian English, Tamil, Tanglish. Private by default: the on-device engine never sends your audio anywhere.</p>
-    <div class="kv"><span>Version</span><b id="ver">—</b></div>
-    <div class="kv"><span>Engines</span><b>On-device · Groq · Deepgram</b></div>
-    <div class="kv"><span>Cleanup</span><b>Llama 3.3 70B · adjustable</b></div>
-    <div class="kv"><span>Config</span><b>~/.koovu/</b></div>
-    <button class="danger" onclick="quitApp()">Quit Koovu</button>
+    <div class="tag">Your voice, typed anywhere.</div>
+    <div class="promise">Built to be better than any other speech-to-text.</div>
+    <p>Talk naturally in any app. Koovu types it as you speak, cleans it up, and learns the names and words that matter to you.</p>
+    <div id="release-slot"><div class="vpill">Version <b id="ver"></b></div></div>
   </div>
-  <div class="card about">
-    <h2>Coming next</h2>
-    <p>Local live streaming · accounts &amp; sync · Hindi &amp; more languages · iPhone.</p>
+
+  <div class="card">
+    <div class="eyebrow">Engine <span class="livedot">Running now</span></div>
+    <div class="eng">
+      <div class="ico" id="ab-icon"></div>
+      <div class="txt"><b id="ab-engine"></b><span id="ab-engine-sub"></span></div>
+      <button class="btn" onclick="goSetting('f-engine')">Change</button>
+    </div>
+    <div class="tags" id="ab-tags"></div>
+    <div class="kv"><span>Cleanup</span><b id="ab-cleanup"></b></div>
+    <div class="kv"><span>Your dictionary</span><button id="ab-dict" onclick="showTab('dict')"></button></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">What Koovu does today</div>
+    <div class="feats">
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></div>
+        <b>Types as you talk</b><span>Words land live in any app: Mail, Slack, Notes, your browser.</span>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div>
+        <b>Learns your words</b><span>Fix a name once. Koovu gets it right from then on.</span>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h11M4 17.5h7"/><path d="M15 17l2 2 4-4.5"/></svg></div>
+        <b>Cleans it up</b><span>Drops filler words, fixes punctuation, formats lists and emails.</span>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div>
+        <b>Private by choice</b><span>With the on-device engine, your audio never leaves your Mac.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card soon">
+    <span class="soonbadge">Launching soon</span>
+    <h3>Your own speech model, open source.</h3>
+    <p>We're building a lightweight, open-source Koovu model that runs right on your Mac or Windows PC. <b>Your words never leave your computer.</b> Not to the cloud, not to anyone, not even to us.</p>
+    <div class="tags">
+      <span class="badge">Open source</span><span class="badge">Runs offline</span><span class="badge">Mac and Windows</span>
+    </div>
+    <div class="also">Also on the way: Hindi and more languages, and Koovu on iPhone.</div>
+  </div>
+
+  <div class="about-foot">
+    <button class="quit" onclick="quitApp()">Quit Koovu</button>
+    <p class="credit">Made with ♥ by
+      <a href="#" onclick="openUrl('https://github.com/iamyogesh2001');return false">Yogesh</a></p>
   </div>
 </section>
 
 </main>
-<div class="hatchband" style="margin:0"></div>
-<footer>koovu · your voice, your words</footer>
+
+<div class="sheet" id="notes-sheet" onclick="if(event.target===this)closeNotes()">
+  <div class="box" style="position:relative">
+    <button class="x" onclick="closeNotes()" title="Close">×</button>
+    <div class="head"><small id="n-kicker"></small><h3 id="n-title"></h3><span id="n-date"></span></div>
+    <div class="notes" id="n-body"></div>
+    <div class="foot" id="n-foot"></div>
+  </div>
+</div>
 
 <script>
 const STATE = __KOOVU_STATE__;
 const $ = id => document.getElementById(id);
 let vocab = [...(STATE.config.custom_vocabulary || [])];
 let pairs = [...(STATE.config.corrections || [])];
-let cleanupLevel = STATE.config.cleanup_level || "light";
+let learned = [...(STATE.config.learned || [])];
+let cleanupLevel = STATE.config.cleanup_level || "medium";
+const CLEANUP_LEVEL_SUB = {
+  light: "Adds punctuation and capitals, removes um and uh, and follows \"no wait\" corrections. Every other word stays exactly as you said it.",
+  medium: "Light, plus: drops stutters and doubled words, fixes small grammar, writes numbers as digits, and lays out lists and emails. Your words and order stay.",
+  heavy: "Medium, plus: cuts filler like \"basically\" and \"you know\", fixes grammar fully, and tightens long sentences. Every fact and name stays.",
+};
+const CLEANUP_LEVEL_TITLE = {light: "Light: the most faithful", medium: "Medium: recommended",
+  heavy: "Advanced: the most polished"};
+const HOTKEY_NAMES = {
+  left_ctrl: "Left Control", right_ctrl: "Right Control",
+  left_alt: "Left Option", right_alt: "Right Option",
+  left_cmd: "Left Command", right_cmd: "Right Command",
+  f5: "F5", f6: "F6", f7: "F7", f8: "F8", f9: "F9", f10: "F10", f11: "F11", f12: "F12",
+};
 
 /* tabs */
-document.querySelectorAll("nav button").forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll("nav button").forEach(x => x.classList.remove("on"));
-    document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
-    b.classList.add("on");
-    $("tab-" + b.dataset.tab).classList.add("on");
-  };
+document.querySelectorAll("#tabs button").forEach(b => {
+  b.onclick = () => showTab(b.dataset.tab);
 });
 
-function fmt(n){ return n >= 10000 ? (n/1000).toFixed(1)+"k" : n; }
+const ENGINE_NAMES = {
+  local_batch: "On-device", groq_batch: "Groq Whisper", deepgram_live: "Deepgram Live",
+};
+const LEVEL_NAMES = {light: "Light", medium: "Medium", heavy: "Advanced"};
+
+function fmt(n) {
+  n = Math.max(0, Math.floor(n || 0));
+  if (n < 100000) return n.toLocaleString("en-US");
+  if (n < 1e6) return Math.floor(n / 1000) + "k";
+  if (n < 1e9) return String(Math.floor(n / 1e5) / 10) + "M";
+  return String(Math.floor(n / 1e8) / 10) + "B";
+}
+
+function countTo(el, to, ms) {
+  const from = +(el.dataset.v || 0);
+  el.dataset.v = to;
+  if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.textContent = fmt(to); return;
+  }
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(from + (to - from) * e);
+    if (k < 1 && +el.dataset.v === to) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* live bars: flat until Koovu is recording, then they follow your voice */
+const bars = { levels: null, cur: [], raf: 0, hello: 0 };
+function sizeBars() {
+  const c = $("bars"), r = window.devicePixelRatio || 1;
+  c.width = Math.round(c.clientWidth * r); c.height = Math.round(c.clientHeight * r);
+}
+function drawBars(t) {
+  const c = $("bars"), ctx = c.getContext("2d"), r = window.devicePixelRatio || 1;
+  const W = c.width / r, H = c.height / r, w = 3, gap = 3.5;
+  const n = Math.floor((W + gap) / (w + gap)), x0 = (W - (n * (w + gap) - gap)) / 2;
+  const live = !!bars.levels;
+  const hello = bars.hello && !live ? (t - bars.hello) / 1100 : -1;
+  if (hello > 1) bars.hello = 0;
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = live ? "rgba(255,255,255,.88)" : "rgba(255,255,255,.28)";
+  for (let i = 0; i < n; i++) {
+    let target = 0;
+    if (hello >= 0 && hello <= 1) {
+      const p = i / Math.max(n - 1, 1), front = hello * 1.4 - 0.2;
+      target = 0.5 * Math.exp(-Math.pow(p - front, 2) / 0.008) * Math.sin(Math.PI * Math.min(1, hello * 1.15));
+    } else if (live) {
+      const p = i / Math.max(n - 1, 1), L = bars.levels;
+      const f = p * (L.length - 1), k = Math.floor(f), a = L[k], b = L[Math.min(k + 1, L.length - 1)];
+      const band = a + (b - a) * (f - k);
+      const envelope = 0.35 + 0.65 * Math.sin(p * Math.PI);
+      const wobble = 0.62 + 0.38 * Math.abs(Math.sin(t * 0.0052 + i * 0.55) * 0.6 + Math.sin(t * 0.0024 + i * 1.7) * 0.4);
+      target = Math.min(1, band * 1.6) * envelope * wobble;
+    }
+    const cur = bars.cur[i] || 0;
+    bars.cur[i] = cur + (target - cur) * (target > cur ? 0.5 : 0.18);
+    const h = 3 + bars.cur[i] * (H - 3);
+    ctx.beginPath();
+    ctx.roundRect(x0 + i * (w + gap), (H - h) / 2, w, h, w / 2);
+    ctx.fill();
+  }
+  const settling = bars.cur.some(v => v > 0.004);
+  bars.raf = (live || settling || bars.hello) ? requestAnimationFrame(drawBars) : 0;
+}
+function kickBars() { if (!bars.raf) bars.raf = requestAnimationFrame(drawBars); }
+
+window.koovuLevels = levels => {
+  const rec = Array.isArray(levels);
+  bars.levels = rec ? levels : null;
+  document.body.classList.toggle("rec", rec);
+  $("state-text").textContent = rec ? "Listening" : "Ready";
+  kickBars();
+};
+
+window.koovuRefresh = async () => {
+  try {
+    const r = await fetch("/state");
+    const s = await r.json();
+    if (s.stats) renderStats(s.stats);
+    renderHist(s.history || [], s.history_total || 0);
+    if (s.config) { learned = [...(s.config.learned || [])]; renderLearned(); }
+    if ("release" in s) renderRelease(s.release);
+  } catch (e) {}
+};
+
+function openHistory() {
+  fetch("/history/open", {method: "POST"});
+}
+
+function showTab(name) {
+  document.querySelectorAll("#tabs button").forEach(x =>
+    x.classList.toggle("on", x.dataset.tab === name));
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.id === "tab-" + name));
+  if (name === "about") {
+    renderAbout();
+    const tab = $("tab-about"), logo = $("about-logo");
+    tab.classList.remove("enter"); logo.classList.remove("talk");
+    void tab.offsetWidth;
+    tab.classList.add("enter"); logo.classList.add("talk");
+    clearTimeout(showTab.t);
+    showTab.t = setTimeout(() => { tab.classList.remove("enter"); logo.classList.remove("talk"); }, 2400);
+  }
+}
+
+const ICONS = {
+  live: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7.5 18.5h9.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.4a4.6 4.6 0 0 0 1.3 9.1z"/></svg>',
+  mac: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="2.2"/><path d="M2.5 19.5h19"/></svg>',
+};
+const ENGINE_ABOUT = {
+  local_batch: {icon: "mac", sub: "Whisper Large v3 Turbo, running on your Mac.",
+    tags: [["Private", "ok"], ["Works offline", "ok"], ["Free", "ok"]]},
+  groq_batch: {icon: "cloud", sub: "Whisper Large v3 on Groq's fast cloud.",
+    tags: [["Cloud", ""], ["Very fast", "ok"]], key: ["groq_api_key_set", "Groq"]},
+  deepgram_live: {icon: "live", sub: "Nova-2, typing each word as you speak.",
+    tags: [["Live typing", "ok"], ["Cloud", ""]], key: ["deepgram_key_set", "Deepgram"]},
+};
+const aboutCfg = {...STATE.config};
+
+function renderAbout(c) {
+  Object.assign(aboutCfg, c || {});
+  const eng = aboutCfg.engine || "groq_batch", info = ENGINE_ABOUT[eng] || ENGINE_ABOUT.groq_batch;
+  $("ab-icon").innerHTML = ICONS[info.icon];
+  $("ab-engine").textContent = ENGINE_NAMES[eng] || "Groq Whisper";
+  $("ab-engine-sub").textContent = info.sub;
+  const tags = [...info.tags];
+  if (info.key) tags.push(aboutCfg[info.key[0]]
+    ? [`${info.key[1]} key connected`, "ok"] : [`${info.key[1]} key missing`, "bad"]);
+  $("ab-tags").innerHTML = tags.map(([t, k]) => `<span class="badge ${k}">${t}</span>`).join("");
+  const model = String(aboutCfg.llm_model || "").split("/").pop();
+  $("ab-cleanup").textContent = aboutCfg.cleanup
+    ? `${LEVEL_NAMES[aboutCfg.cleanup_level] || "Medium"}${model ? ` · ${model}` : ""}`
+    : "Off";
+  const parts = [];
+  if (vocab.length) parts.push(`${fmt(vocab.length)} added`);
+  if (learned.length) parts.push(`${fmt(learned.length)} learned`);
+  $("ab-dict").textContent = parts.join(" · ") || "Add your first word";
+}
+
+/* updates: the latest GitHub release, checked by the app */
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch]));
+const DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>';
+let release = STATE.release || null;
+
+function releasedOn(iso, long) {
+  const d = new Date(iso || "");
+  if (isNaN(d)) return "";
+  if (long) return "Released " + d.toLocaleDateString("en-US",
+    {weekday: "long", month: "long", day: "numeric", year: "numeric"});
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  if (days <= 0) return "Released today";
+  if (days === 1) return "Released yesterday";
+  return "Released " + d.toLocaleDateString("en-US", {month: "short", day: "numeric",
+    year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric"});
+}
+
+function renderRelease(r) {
+  if (r !== undefined) release = r;
+  const slot = $("release-slot");
+  const tab = document.querySelector('#tabs button[data-tab="about"]');
+  tab.classList.toggle("dot", !!(release && release.newer));
+  if (release && release.newer) {
+    slot.innerHTML = `<div class="update">
+      <div class="ico">${DOWNLOAD_ICON}</div>
+      <div class="txt"><small>Update available</small><b>Koovu ${esc(release.version)}</b>
+        <span>${esc(releasedOn(release.date))}</span></div>
+      <button class="btn fill" onclick="openNotes()">Learn more</button></div>`;
+  } else if (release && release.version === STATE.version) {
+    slot.innerHTML = `<button class="vpill" onclick="openNotes()">Version <b>${esc(STATE.version)}</b>
+      <span class="sep">·</span>What's new</button>`;
+  } else {
+    slot.innerHTML = `<div class="vpill">Version <b>${esc(STATE.version)}</b></div>`;
+  }
+}
+window.koovuRelease = r => renderRelease(r);
+
+function mdInline(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, t, u) => `<a data-url="${u}">${t}</a>`);
+}
+
+function mdToHtml(md) {
+  const out = [];
+  let para = [], list = null;
+  const flushPara = () => { if (para.length) out.push(`<p>${mdInline(para.join(" "))}</p>`); para = []; };
+  const flushList = () => { if (list) out.push(`<ul>${list.join("")}</ul>`); list = null; };
+  for (const raw of String(md || "").replace(/\r/g, "").split("\n")) {
+    const line = raw.trim();
+    let m;
+    if (!line || /^([-*_])\1{2,}$/.test(line)) { flushPara(); flushList(); continue; }
+    if ((m = line.match(/^#{1,6}\s+(.*)$/))) {
+      flushPara(); flushList(); out.push(`<h4>${mdInline(m[1])}</h4>`); continue;
+    }
+    if ((m = line.match(/^(?:[-*+]|\d+[.)])\s+(.*)$/))) {
+      flushPara(); (list = list || []).push(`<li>${mdInline(m[1])}</li>`); continue;
+    }
+    if (list) { list[list.length - 1] = list[list.length - 1].replace(/<\/li>$/, ` ${mdInline(line)}</li>`); continue; }
+    para.push(line);
+  }
+  flushPara(); flushList();
+  return out.join("");
+}
+
+function openNotes() {
+  if (!release) return;
+  const newer = release.newer;
+  $("n-kicker").textContent = newer ? "Update available" : "You're up to date";
+  $("n-title").textContent = `What's new in ${release.version}`;
+  $("n-date").textContent = releasedOn(release.date, true) + (newer ? ` · You have ${STATE.version}` : "");
+  $("n-body").innerHTML = mdToHtml(release.notes) || "<p>No notes for this release.</p>";
+  $("n-body").scrollTop = 0;
+  $("n-foot").innerHTML = newer
+    ? `<button class="btn grow" onclick="closeNotes()">Later</button>
+       <button class="btn fill grow" onclick="getUpdate()">Download ${esc(release.version)}</button>`
+    : `<button class="btn grow" onclick="openUrl(release.page)">View on GitHub</button>
+       <button class="btn fill grow" onclick="closeNotes()">Done</button>`;
+  $("notes-sheet").classList.add("on");
+}
+function closeNotes() { $("notes-sheet").classList.remove("on"); }
+function getUpdate() { openUrl(release.download); closeNotes(); }
+$("n-body").onclick = e => {
+  const a = e.target.closest("a[data-url]");
+  if (a) openUrl(a.dataset.url);
+};
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("notes-sheet").classList.contains("on")) closeNotes();
+});
+
+function goSetting(id) {
+  showTab("settings");
+  const el = $(id);
+  requestAnimationFrame(() => {
+    el.scrollIntoView({behavior: "smooth", block: "center"});
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    el.focus({preventScroll: true});
+  });
+}
 
 function openUrl(u) {
   fetch("/open-url", {method: "POST", body: JSON.stringify({url: u})});
@@ -407,7 +1116,7 @@ function openPane(p) {
 }
 
 async function requestAx() {
-  $("perm-hint").textContent = "Requesting accessibility…";
+  $("perm-hint").textContent = "Requesting Accessibility…";
   await fetch("/permissions/request",
     {method: "POST", headers: {"Content-Type": "application/json"},
      body: JSON.stringify({which: "accessibility"})});
@@ -419,27 +1128,31 @@ async function requestPerms() {
 }
 
 async function requestMic() {
-  $("perm-hint").textContent = "Requesting microphone…";
+  $("perm-hint").textContent = "Requesting the microphone…";
   await fetch("/permissions/request",
     {method: "POST", headers: {"Content-Type": "application/json"},
      body: JSON.stringify({which: "microphone"})});
-  $("perm-hint").textContent = "Follow the on-screen prompts.";
+  $("perm-hint").textContent = "Follow the prompts on screen.";
   setTimeout(refreshPerms, 2500);
 }
 
 async function resetMic() {
-  $("perm-hint").textContent = "Resetting — Koovu will restart…";
+  $("perm-hint").textContent = "Resetting. Koovu will restart…";
   await fetch("/permissions/request",
     {method: "POST", headers: {"Content-Type": "application/json"},
      body: JSON.stringify({which: "reset-microphone"})});
 }
 
 async function requestInput() {
-  $("perm-hint").textContent = "If macOS doesn't show a prompt, use Open Settings and turn Koovu on.";
+  $("perm-hint").textContent = "If macOS doesn't show a prompt, click Open Settings and turn Koovu on.";
   await fetch("/permissions/request",
     {method: "POST", headers: {"Content-Type": "application/json"},
      body: JSON.stringify({which: "input"})});
   setTimeout(refreshPerms, 600);
+}
+
+function setBadge(id, text, kind) {
+  const b = $(id); b.textContent = text; b.className = "badge " + kind;
 }
 
 async function refreshPerms() {
@@ -449,91 +1162,156 @@ async function refreshPerms() {
     const d = await r.json();
     const host = d.host_app || "Koovu";
     $("perm-host").textContent = host;
-    const ax = $("b-perm-ax");
-    if (d.accessibility) {
-      ax.textContent = "ON"; ax.className = "badge ok";
-    } else {
-      ax.textContent = "OFF"; ax.className = "badge bad";
-    }
-    const mic = $("b-perm-mic");
-    if (d.microphone) {
-      mic.textContent = "ON"; mic.className = "badge ok";
-    } else if (d.microphone_status === 0) {
-      mic.textContent = "ASK"; mic.className = "badge warn";
-    } else {
-      mic.textContent = "OFF"; mic.className = "badge bad";
-    }
-    const hk = $("b-perm-hotkey");
-    if (d.hotkey) {
-      hk.textContent = "ON"; hk.className = "badge ok";
-    } else if (d.accessibility && d.input_monitoring) {
-      hk.textContent = "RETRY"; hk.className = "badge warn";
-    } else {
-      hk.textContent = "OFF"; hk.className = "badge bad";
-    }
-    const im = $("b-perm-input");
-    if (d.input_monitoring) {
-      im.textContent = "ON"; im.className = "badge ok";
-    } else {
-      im.textContent = "OFF"; im.className = "badge bad";
-    }
+    setBadge("b-perm-ax", d.accessibility ? "On" : "Off", d.accessibility ? "ok" : "bad");
+    if (d.microphone) setBadge("b-perm-mic", "On", "ok");
+    else if (d.microphone_status === 0) setBadge("b-perm-mic", "Not asked", "warn");
+    else setBadge("b-perm-mic", "Off", "bad");
+    if (d.hotkey) setBadge("b-perm-hotkey", "On", "ok");
+    else if (d.accessibility && d.input_monitoring) setBadge("b-perm-hotkey", "Restart needed", "warn");
+    else setBadge("b-perm-hotkey", "Off", "bad");
+    setBadge("b-perm-input", d.input_monitoring ? "On" : "Off", d.input_monitoring ? "ok" : "bad");
+    let hint = "";
     if (d.accessibility && d.microphone && d.hotkey && d.input_monitoring) {
-      $("perm-hint").textContent = "All set — quit and reopen Koovu if you just changed anything.";
+      hint = "";
     } else if (!d.accessibility) {
-      $("perm-hint").textContent =
-        "Updated Koovu? Remove old Koovu from Accessibility, tap Request access, quit & reopen.";
+      hint = "Updated Koovu? Remove the old Koovu from Accessibility, click Request access, then quit and reopen.";
     } else if (!d.input_monitoring) {
-      $("perm-hint").textContent =
-        "Turn on Input Monitoring for Koovu, then quit and reopen.";
+      hint = "Turn on Input Monitoring for Koovu, then quit and reopen it.";
     } else if (!d.microphone && d.microphone_status === 2) {
-      $("perm-hint").textContent =
-        "Koovu missing from Mic list? Tap Reset microphone permission → quit → reopen → Request access.";
+      hint = "Koovu missing from the Microphone list? Click Reset microphone permission, reopen Koovu, then click Request access.";
     } else if (!d.microphone) {
-      $("perm-hint").textContent = "Tap Request access for Microphone, allow the dialog, then Open Settings.";
+      hint = "Click Request access for the microphone and allow the dialog.";
     } else if (!d.hotkey) {
-      $("perm-hint").textContent = "Accessibility is ON — quit Koovu fully and reopen from Applications.";
+      hint = "Accessibility is on. Quit Koovu fully and reopen it from Applications.";
     } else {
-      $("perm-hint").textContent = "Enable the OFF items for " + host + ", then quit and reopen Koovu.";
+      hint = "Turn on the items marked Off for " + host + ", then quit and reopen Koovu.";
     }
+    $("perm-hint").textContent = hint;
+    permSummary(d);
   } catch (e) {
-    $("perm-hint").textContent = "Could not check permissions.";
+    $("perm-hint").textContent = "Couldn't check permissions.";
   }
+}
+
+function homeHints(c) {
+  const key = `<button class="key" title="Change the hotkey" onclick="goSetting('f-hotkey')">${HOTKEY_NAMES[c.hotkey] || c.hotkey}</button>`;
+  $("hotkey-hint").innerHTML = c.mode === "both"
+    ? `Hold ${key} to talk. Double-tap it for a long take, then tap once to stop.`
+    : c.mode === "hold"
+    ? `Hold ${key} in any text field, talk, then release.`
+    : c.mode === "double"
+    ? `Double-tap ${key} in any text field, talk, then tap it once.`
+    : `Press ${key} in any text field, talk, then press it again.`;
+  const eng = `<button class="key" title="Change the engine" onclick="goSetting('f-engine')">${ENGINE_NAMES[c.engine] || "Groq Whisper"}</button>`;
+  $("engine-hint").innerHTML = c.cleanup
+    ? `Using ${eng} with ${LEVEL_NAMES[c.cleanup_level] || "Medium"} cleanup.`
+    : `Using ${eng} with cleanup off.`;
+}
+
+function savedTime(words) {
+  const min = words * (1 / 40 - 1 / 150);
+  if (min < 1) return "";
+  if (min < 60) return `${Math.round(min)} min saved`;
+  const hr = min / 60;
+  return `${hr < 10 ? hr.toFixed(1).replace(/\.0$/, "") : fmt(Math.round(hr))} hr saved`;
+}
+
+function renderWeek(week) {
+  const top = Math.max(1, ...week.map(d => d.words));
+  const el = $("chart");
+  if (el.children.length !== week.length) {
+    el.innerHTML = "";
+    week.forEach((d, i) => {
+      const col = document.createElement("div");
+      col.className = "col" + (i === week.length - 1 ? " today" : "");
+      col.innerHTML = `<div class="track"><i></i></div><span></span>`;
+      col.querySelector("i").style.transitionDelay = `${0.25 + i * 0.05}s`;
+      el.appendChild(col);
+    });
+  }
+  week.forEach((d, i) => {
+    const col = el.children[i];
+    col.querySelector("span").textContent = d.day.slice(0, 1);
+    col.title = `${d.day}: ${fmt(d.words)} ${d.words === 1 ? "word" : "words"}`;
+    requestAnimationFrame(() => {
+      col.querySelector("i").style.height = d.words ? `${Math.max(8, d.words / top * 100)}%` : "4px";
+    });
+  });
+  $("time-saved").textContent = savedTime(week.reduce((a, d) => a + d.words, 0));
+}
+
+function renderStats(s) {
+  const today = s.today_words || 0;
+  countTo($("s-today"), today, 900);
+  $("s-today-unit").textContent = today === 1 ? "word," : "words,";
+  countTo($("s-streak"), s.streak || 0, 600);
+  countTo($("s-sessions"), s.total_sessions || 0, 900);
+  countTo($("s-total"), s.total_words || 0, 1100);
+  if (s.week) renderWeek(s.week);
 }
 
 function init() {
-  const c = STATE.config, s = STATE.stats || {};
-  $("ver").textContent = "v" + STATE.version;
-  $("s-today").textContent = fmt(s.today_words || 0);
-  $("s-streak").textContent = s.streak || 0;
-  $("s-sessions").textContent = fmt(s.total_sessions || 0);
-  $("s-total").textContent = fmt(s.total_words || 0);
-  const verb = c.mode === "hold" ? "hold" : "tap";
-  $("hotkey-hint").innerHTML =
-    `${verb} <kbd>${c.hotkey.replace("_"," ")}</kbd> in any text field · talk · ${verb === "tap" ? "tap again" : "release"}`;
+  const c = STATE.config;
+  renderRelease();
+  $("today-date").textContent = new Date().toLocaleDateString("en-US",
+    {weekday: "short", month: "short", day: "numeric"});
+  document.body.classList.add("intro");
+  setTimeout(() => document.body.classList.remove("intro"), 1200);
+  renderStats(STATE.stats || {});
+  homeHints(c);
   $("f-hotkey").value = c.hotkey; $("f-mode").value = c.mode;
-  $("f-max").value = c.max_seconds; $("f-style").value = c.output_style || "auto";
+  const secs = String(c.max_seconds || 1800);
+  if (![...$("f-max").options].some(o => o.value === secs)) {
+    const o = document.createElement("option");
+    o.value = secs; o.textContent = `${Math.round(secs / 60)} minutes`;
+    $("f-max").appendChild(o);
+  }
+  $("f-max").value = secs;
+  const style = c.output_style === "tanglish" ? "auto" : (c.output_style || "auto");
+  $("f-style").value = style;
   $("f-cleanup").checked = !!c.cleanup; $("f-sounds").checked = !!c.sounds;
-  setCleanupLevel(c.cleanup_level || "light");
+  setCleanupLevel(c.cleanup_level || "medium");
   toggleCleanupLevelRow();
   $("f-cleanup").onchange = toggleCleanupLevelRow;
-  if (c.groq_api_key_set) {
-    const b = $("b-key"); b.textContent = "CONNECTED"; b.className = "badge ok";
-    $("f-key").placeholder = "•••••••••••• (saved)";
-  }
-  if (c.deepgram_key_set) {
-    const b = $("b-dg"); b.textContent = "CONNECTED"; b.className = "badge ok";
-    $("f-dgkey").placeholder = "•••••••••••• (saved)";
-  }
+  keyLock("f-key", c.groq_api_key_set);
+  keyLock("f-dgkey", c.deepgram_key_set);
+  if (c.deepgram_key_set) loadBalance();
   $("f-engine").value = c.engine || "groq_batch";
   $("f-engine").onchange = updateEngineUI;
   updateEngineUI();
-  renderHist(STATE.history || []); renderChips(); renderPairs();
+  renderHist(STATE.history || [], STATE.history_total || 0); renderChips(); renderPairs();
+  $("f-autolearn").checked = c.auto_learn !== false;
+  $("f-autolearn").onchange = () => {
+    fetch("/save", {method: "POST", body: JSON.stringify({auto_learn: $("f-autolearn").checked})});
+    renderLearned();
+  };
+  renderLearned();
+  loadMics();
+  hotkeySub();
+  styleSub();
+  cleanupNote();
+  $("f-mic").addEventListener("change", micSub);
+  $("f-hotkey").addEventListener("change", hotkeySub);
+  $("f-mode").addEventListener("change", hotkeySub);
+  $("f-style").addEventListener("change", styleSub);
+  $("f-cleanup").addEventListener("change", () => playDemo(false));
+  const tab = $("tab-settings");
+  tab.addEventListener("change", e => {
+    if (!e.target.closest("#account-card")) markDirty();
+  });
+  tab.addEventListener("input", e => {
+    if (e.target.matches("#f-key, #f-dgkey")) markDirty();
+  });
+  watchDemo();
+  sizeBars();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) bars.hello = performance.now() + 250;
+  kickBars();
 }
 
 const ENGINE_SUBS = {
-  local_batch: "Free forever · audio never leaves your Mac",
-  groq_batch: "Cloud batch · needs Groq key",
-  deepgram_live: "Types words as you speak · needs Deepgram key",
+  local_batch: "Apple’s speech model on this Mac. Audio never leaves it.",
+  groq_batch: "Fast cloud transcription. Needs a Groq key.",
+  deepgram_live: "Types words as you speak. Needs a Deepgram key.",
 };
 
 function updateEngineUI() {
@@ -543,52 +1321,124 @@ function updateEngineUI() {
   if (eng === "local_batch") refreshLocalBadge();
 }
 
-function setLocalBadge(state, available) {
-  const b = $("b-local");
-  if (!available) { b.textContent = "NOT INSTALLED"; b.className = "badge warn"; return; }
-  if (state === "ready") { b.textContent = "READY"; b.className = "badge ok"; }
-  else if (state === "downloading") { b.textContent = "DOWNLOADING…"; b.className = "badge warn"; }
-  else if (state === "error") { b.textContent = "ERROR"; b.className = "badge warn"; }
-  else { b.textContent = "WARMING UP…"; b.className = "badge warn"; }
+function setLocalBadge(state, available, apple) {
+  const sub = document.querySelector("#local-status-row .sub");
+  if (!available && apple) {
+    if (sub) sub.textContent = "Apple’s speech model, running on this Mac. Audio stays here.";
+    return setBadge("b-local", "On this Mac", "ok");
+  }
+  if (sub) sub.textContent = "Whisper Large v3 Turbo, running on your Mac.";
+  if (!available) return setBadge("b-local", "Not installed", "bad");
+  if (state === "ready") setBadge("b-local", "Ready", "ok");
+  else if (state === "downloading") setBadge("b-local", "Downloading…", "warn");
+  else if (state === "error") setBadge("b-local", "Failed to load", "bad");
+  else setBadge("b-local", "Warming up…", "warn");
 }
 
 let localPoll = null;
 function refreshLocalBadge() {
   const la = STATE.local_asr || {};
-  setLocalBadge(la.state, la.available);
+  setLocalBadge(la.state, la.available, la.apple);
   if (localPoll) clearInterval(localPoll);
   localPoll = setInterval(async () => {
     try {
       const r = await fetch("/state");
       const s = await r.json();
       const la = s.local_asr || {};
-      setLocalBadge(la.state, la.available);
+      setLocalBadge(la.state, la.available, la.apple);
       if (la.state === "ready" || la.state === "error") clearInterval(localPoll);
     } catch (e) { clearInterval(localPoll); }
   }, 3000);
 }
 
-function renderHist(h) {
+function itemDate(it) {
+  if (it.at) return new Date(it.at * 1000);
+  const m = /^(\w{3}) (\d{1,2}), (\d{1,2}):(\d{2}) (AM|PM)$/.exec(it.ts || "");
+  if (!m) return null;
+  const mon = "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1]) / 3;
+  const now = new Date();
+  const d = new Date(now.getFullYear(), mon, +m[2], (+m[3] % 12) + (m[5] === "PM" ? 12 : 0), +m[4]);
+  if (d - now > 86400000) d.setFullYear(d.getFullYear() - 1);
+  return d;
+}
+
+function when(it) {
+  const d = itemDate(it);
+  if (!d) return it.ts || "";
+  const start = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((start(new Date()) - start(d)) / 86400000);
+  const time = d.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit"});
+  if (days === 0) return `Today at ${time}`;
+  if (days === 1) return `Yesterday at ${time}`;
+  return `${d.toLocaleDateString("en-US", {month: "short", day: "numeric"})} at ${time}`;
+}
+
+function renderHist(h, total) {
+  $("more").style.display = total ? "" : "none";
+  $("more-count").textContent = total > h.length ? `· ${fmt(total - h.length)} older` : "";
   if (!h.length) return;
   const el = $("hist"); el.innerHTML = "";
-  h.slice(0, 10).forEach(item => {
+  h.slice(0, 5).forEach(item => {
     const d = document.createElement("div");
     d.className = "item";
-    d.innerHTML = `<div class="txt"></div><div class="ts">${item.ts} · click to copy</div>`;
+    d.innerHTML = `<div class="txt"></div><div class="ts"><span></span><span class="copy">Copy</span></div>`;
     d.querySelector(".txt").textContent = item.text;
-    d.onclick = () => navigator.clipboard.writeText(item.text);
+    d.querySelector(".ts span").textContent = when(item);
+    d.onclick = () => {
+      navigator.clipboard.writeText(item.text);
+      const c = d.querySelector(".copy");
+      c.textContent = "Copied"; c.classList.add("done");
+      setTimeout(() => { c.textContent = "Copy"; c.classList.remove("done"); }, 1400);
+    };
     el.appendChild(d);
   });
 }
 
 /* dictionary */
+function learnedWhen(at) {
+  if (!at) return "";
+  const d = new Date(at * 1000), now = new Date();
+  const start = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((start(now) - start(d)) / 86400000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return d.toLocaleDateString("en-US", {month: "short", day: "numeric"});
+}
+
+function renderLearned() {
+  const el = $("learned"); el.innerHTML = "";
+  $("learned-count").textContent = learned.length ? fmt(learned.length) : "";
+  el.style.opacity = $("f-autolearn").checked ? "1" : ".45";
+  if (!learned.length) {
+    el.innerHTML = '<div class="empty">Nothing learned yet. Fix a misheard name or word after you dictate and it shows up here.</div>';
+    return;
+  }
+  learned.forEach(p => {
+    const d = document.createElement("div"); d.className = "pair";
+    const h = document.createElement("span"); h.className = "h"; h.textContent = p.heard;
+    const a = document.createElement("span"); a.className = "arrow"; a.textContent = "→";
+    const m = document.createElement("span"); m.className = "m"; m.textContent = p.meant;
+    const fresh = p.at && Date.now() / 1000 - p.at < 600;
+    const w = document.createElement("span"); w.className = "when";
+    if (fresh) { w.innerHTML = '<span class="new">New</span>'; } else { w.textContent = learnedWhen(p.at); }
+    const x = document.createElement("u"); x.textContent = "×"; x.title = "Forget this";
+    x.onclick = async () => {
+      learned = learned.filter(q => q !== p); renderLearned();
+      await fetch("/learned/forget", {method: "POST",
+        body: JSON.stringify({heard: p.heard, meant: p.meant})});
+    };
+    d.append(h, a, m, w, x); el.appendChild(d);
+  });
+}
+
 function renderChips() {
   const el = $("chips"); el.innerHTML = "";
-  if (!vocab.length) { el.innerHTML = '<div class="empty" style="width:100%">Add names and jargon Koovu should always get right.</div>'; return; }
+  if (!vocab.length) { el.style.display = "none"; return; }
+  el.style.display = "";
   vocab.forEach((w, i) => {
     const c = document.createElement("div"); c.className = "chip";
     const t = document.createElement("span"); t.textContent = w;
-    const x = document.createElement("u"); x.textContent = "×";
+    const x = document.createElement("u"); x.textContent = "×"; x.title = "Remove";
     x.onclick = () => { vocab.splice(i, 1); renderChips(); persistDict(); };
     c.append(t, x); el.appendChild(c);
   });
@@ -600,14 +1450,13 @@ function addWord() {
 }
 function renderPairs() {
   const el = $("pairs");
-  if (!pairs.length) return;
   el.innerHTML = "";
   pairs.forEach((p, i) => {
     const d = document.createElement("div"); d.className = "pair";
     const h = document.createElement("span"); h.className = "h"; h.textContent = p.heard;
     const a = document.createElement("span"); a.className = "arrow"; a.textContent = "→";
     const m = document.createElement("span"); m.className = "m"; m.textContent = p.meant;
-    const x = document.createElement("u"); x.textContent = "×";
+    const x = document.createElement("u"); x.textContent = "×"; x.title = "Remove";
     x.onclick = () => { pairs.splice(i, 1); renderPairs(); persistDict(); };
     d.append(h, a, m, x); el.appendChild(d);
   });
@@ -625,47 +1474,248 @@ async function persistDict() {
 }
 
 /* settings */
+const STYLE_SUB = {
+  auto: "Keeps your own wording and tone.",
+  professional: "Polished, neutral English, the way an email reads.",
+  casual: "Relaxed, the way you'd text a friend.",
+  enthusiastic: "Your words, with more energy.",
+};
+function styleSub() { $("style-sub").textContent = STYLE_SUB[$("f-style").value] || ""; }
+
+const KEYS = {
+  "f-key": {badge: "b-key", name: "Groq"},
+  "f-dgkey": {badge: "b-dg", name: "Deepgram"},
+};
+function keyLock(id, on) {
+  const input = $(id);
+  input.value = "";
+  input.placeholder = on ? "••••••••••••••••••••" : (id === "f-key" ? "gsk_…" : "Deepgram key");
+  input.classList.toggle("locked", on);
+  input.readOnly = on;
+  $(id + "-edit").style.display = on ? "" : "none";
+  $(id + "-ask").style.display = "none";
+  setBadge(KEYS[id].badge, on ? "Active" : "Missing", on ? "ok" : "");
+}
+function keyEdit(id) { $(id + "-ask").style.display = "block"; }
+function keyCancel(id) { $(id + "-ask").style.display = "none"; }
+function keyConfirm(id) {
+  const input = $(id);
+  input.classList.remove("locked");
+  input.readOnly = false;
+  input.placeholder = "Paste the new key";
+  $(id + "-edit").style.display = "none";
+  $(id + "-ask").style.display = "none";
+  input.focus();
+}
+
+let balanceAt = 0, balanceHtml = "";
+async function loadBalance(force) {
+  if (!force && balanceHtml && Date.now() - balanceAt < 10 * 60 * 1000) {
+    $("dg-balance").innerHTML = balanceHtml; return;
+  }
+  $("dg-balance").textContent = "Checking credit…";
+  try {
+    const d = await (await fetch("/deepgram/balance")).json();
+    if (d.ok) {
+      const n = d.amount.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      balanceHtml = d.units === "usd" ? `Credit left: <b>$${n}</b>` : `Credit left: <b>${n} ${esc(d.units)}</b>`;
+    } else if (d.reason === "no_permission") {
+      balanceHtml = "Credit left can't be read with this key. In the Deepgram console, create a key that includes billing, and Koovu will show the balance.";
+    } else if (d.reason === "offline") {
+      balanceHtml = "Couldn't reach Deepgram to check the credit.";
+    } else {
+      balanceHtml = "";
+    }
+    balanceAt = Date.now();
+  } catch (e) {
+    balanceHtml = "Couldn't reach Deepgram to check the credit.";
+  }
+  $("dg-balance").innerHTML = balanceHtml;
+}
+
 function setCleanupLevel(level) {
   cleanupLevel = level;
   document.querySelectorAll("#f-cleanup-level button").forEach(b => {
     b.classList.toggle("on", b.dataset.level === level);
   });
+  $("cleanup-level-name").textContent = CLEANUP_LEVEL_TITLE[level] || "";
+  $("cleanup-level-sub").textContent = CLEANUP_LEVEL_SUB[level] || "";
 }
 document.querySelectorAll("#f-cleanup-level button").forEach(b => {
-  b.onclick = () => setCleanupLevel(b.dataset.level);
+  b.onclick = () => { setCleanupLevel(b.dataset.level); markDirty(); playDemo(false); };
 });
 function toggleCleanupLevelRow() {
   $("cleanup-level-row").style.opacity = $("f-cleanup").checked ? "1" : ".35";
   $("cleanup-level-row").style.pointerEvents = $("f-cleanup").checked ? "auto" : "none";
+  cleanupNote();
+}
+function cleanupNote() {
+  $("cleanup-note").textContent = $("f-cleanup").checked && !aboutCfg.groq_api_key_set
+    ? "Cleanup needs a Groq key. Add one under API keys below." : "";
+}
+
+/* cleanup demo: one messy sentence, cleaned at each level */
+const DEMO = [
+  ["um ", "", "", ""], ["so ", "So ", "So ", ""], ["i ", "I ", "I ", "I "], ["i ", "I ", "", ""],
+  ["think we should "], ["like ", "like ", "like ", ""], ["move the meeting to "],
+  ["tuesday no wait ", "", "", ""], ["wednesday ", "Wednesday ", "Wednesday ", "Wednesday "],
+  ["at "], ["three ", "three ", "3 ", "3 "], ["and "], ["uh ", "", "", ""],
+  ["basically ", "basically ", "basically ", ""], ["send the "], ["the ", "the ", "", ""],
+  ["deck "], ["before", "before.", "before.", "beforehand."],
+];
+const DEMO_COL = {light: 1, medium: 2, heavy: 3};
+const demo = {run: 0, seen: false};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function demoState(phase, label) {
+  $("demo").dataset.phase = phase;
+  $("demo-state").textContent = label;
+}
+
+async function playDemo(typeIt) {
+  const run = ++demo.run, alive = () => run === demo.run;
+  const field = $("demo-field"), text = $("demo-text");
+  const on = $("f-cleanup").checked, col = DEMO_COL[cleanupLevel] || 2;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const raw = DEMO.map(s => s[0]).join("");
+  field.className = "demo-field";
+  demoState("listen", "Listening");
+  if (typeIt && !still) {
+    text.textContent = "";
+    for (let i = 1; i <= raw.length; i++) {
+      if (!alive()) return;
+      text.textContent = raw.slice(0, i);
+      await wait(raw[i - 1] === " " ? 34 : 22);
+    }
+    await wait(450);
+  } else {
+    text.textContent = raw;
+    await wait(still ? 0 : 350);
+  }
+  if (!alive()) return;
+  if (!on) { demoState("done", "Typed as you said it"); return; }
+  demoState("polish", `Cleaning up · ${LEVEL_NAMES[cleanupLevel] || "Medium"}`);
+  text.innerHTML = DEMO.map(s => {
+    const out = s.length > 1 ? s[col] : s[0];
+    if (out === s[0]) return esc(out);
+    return `<span class="chg"><s>${esc(s[0])}</s>${out ? `<ins>${esc(out)}</ins>` : ""}</span>`;
+  }).join("");
+  if (still) { field.className = "demo-field swap settle"; demoState("done", "Typed into your app"); return; }
+  await wait(120);
+  field.classList.add("mark");
+  await wait(950);
+  if (!alive()) return;
+  field.classList.add("swap");
+  await wait(900);
+  if (!alive()) return;
+  demoState("done", "Typed into your app");
+  await wait(1400);
+  if (alive()) field.classList.add("settle");
+}
+
+function watchDemo() {
+  const io = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting) && !demo.seen) { demo.seen = true; playDemo(true); }
+  }, {root: document.querySelector("main"), threshold: 0.6});
+  io.observe($("demo"));
+}
+
+/* settings: microphone, hotkey hint, unsaved changes */
+async function loadMics() {
+  try {
+    const d = await (await fetch("/mics")).json();
+    const sel = $("f-mic");
+    sel.innerHTML = "";
+    const auto = document.createElement("option");
+    auto.value = ""; auto.textContent = "Automatic";
+    sel.appendChild(auto);
+    const names = [...d.devices];
+    if (d.selected && !names.includes(d.selected)) names.push(d.selected);
+    names.forEach(n => {
+      const o = document.createElement("option");
+      o.value = n; o.textContent = d.devices.includes(n) ? n : `${n} (not connected)`;
+      sel.appendChild(o);
+    });
+    sel.value = d.selected || "";
+    sel.dataset.auto = d.auto || "";
+    micSub();
+  } catch (e) {}
+}
+function micSub() {
+  const sel = $("f-mic"), v = sel.value;
+  $("mic-sub").textContent = !v
+    ? (sel.dataset.auto ? `Using ${sel.dataset.auto}.` : "Koovu picks the mic that works best.")
+    : /airpod|bluetooth|beats/i.test(v)
+      ? "Bluetooth mics often sound muffled."
+      : "Always records from this mic.";
+}
+function hotkeySub() {
+  const key = HOTKEY_NAMES[$("f-hotkey").value] || $("f-hotkey").value;
+  const mode = $("f-mode").value;
+  $("hotkey-sub").textContent = mode === "both"
+    ? `Hold ${key} to talk. Double-tap it for a long take, then tap once.`
+    : mode === "hold"
+    ? `Hold ${key}, talk, then let go.`
+    : mode === "double" ? `Double-tap ${key} to start. Tap once to stop.`
+    : `Press ${key} to start, and again to stop.`;
+}
+function markDirty() {
+  clearTimeout(markDirty.t);
+  $("saved").textContent = "Unsaved changes. Save to keep them.";
+  $("savebar").classList.add("dirty", "show");
+}
+
+/* permissions: one line when all is well, details when something is off */
+let permsOpen = null;
+function togglePerms(open) {
+  permsOpen = open === undefined ? $("perm-details").style.display === "none" : open;
+  $("perm-details").style.display = permsOpen ? "block" : "none";
+  $("perm-toggle").classList.toggle("open", permsOpen);
+}
+function permSummary(d) {
+  const all = d.accessibility && d.microphone && d.hotkey && d.input_monitoring;
+  ["b-perm-mic", "b-perm-ax", "b-perm-hotkey", "b-perm-input"].forEach(id =>
+    $(id).closest(".perm").classList.toggle("ok", $(id).classList.contains("ok")));
+  const off = ["b-perm-mic", "b-perm-ax", "b-perm-hotkey", "b-perm-input"]
+    .filter(id => !$(id).classList.contains("ok")).length;
+  setBadge("perm-badge", all ? "All on" : `${off} need${off === 1 ? "s" : ""} attention`, all ? "ok" : "bad");
+  $("perm-sum").textContent = all
+    ? "Koovu has everything it needs: microphone, typing, and your hotkey."
+    : "Koovu can't work fully until these are on. Turn them on below.";
+  if (permsOpen === null || !all) togglePerms(!all);
 }
 
 async function save() {
   const body = {
     hotkey: $("f-hotkey").value, mode: $("f-mode").value,
-    max_seconds: parseInt($("f-max").value || "480"),
+    max_seconds: parseInt($("f-max").value || "1800"),
     output_style: $("f-style").value,
     engine: $("f-engine").value,
     cleanup: $("f-cleanup").checked,
     cleanup_level: cleanupLevel,
     sounds: $("f-sounds").checked,
+    mic: $("f-mic").value,
   };
   const key = $("f-key").value.trim();
   if (key) body.groq_api_key = key;
   const dgkey = $("f-dgkey").value.trim();
   if (dgkey) body.deepgram_api_key = dgkey;
-  const r = await fetch("/save", {method:"POST", body: JSON.stringify(body)});
-  $("saved").textContent = r.ok ? "✓ saved — active immediately" : "Save failed — is Koovu running?";
-  if (r.ok && key) {
-    const b = $("b-key"); b.textContent = "CONNECTED"; b.className = "badge ok";
-    $("f-key").value = ""; $("f-key").placeholder = "•••••••••••• (saved)";
+  let ok = false;
+  try { ok = (await fetch("/save", {method:"POST", body: JSON.stringify(body)})).ok; } catch (e) {}
+  $("saved").textContent = ok ? "Saved. Changes are active now." : "Save failed. Is Koovu running?";
+  if (ok && key) keyLock("f-key", true);
+  if (ok && dgkey) { keyLock("f-dgkey", true); loadBalance(true); }
+  if (ok) {
+    homeHints(body);
+    renderAbout({...body, groq_api_key_set: aboutCfg.groq_api_key_set || !!body.groq_api_key,
+                 deepgram_key_set: aboutCfg.deepgram_key_set || !!body.deepgram_api_key});
+    $("savebar").classList.remove("dirty");
+    markDirty.t = setTimeout(() => {
+      if (!$("savebar").classList.contains("dirty")) $("savebar").classList.remove("show");
+    }, 1800);
+    cleanupNote();
+    loadMics();
   }
-  if (r.ok && dgkey) {
-    const b = $("b-dg"); b.textContent = "CONNECTED"; b.className = "badge ok";
-    $("f-dgkey").value = ""; $("f-dgkey").placeholder = "•••••••••••• (saved)";
-  }
-  const verb = body.mode === "hold" ? "hold" : "tap";
-  $("hotkey-hint").innerHTML =
-    `${verb} <kbd>${body.hotkey.replace("_"," ")}</kbd> in any text field · talk · ${verb === "tap" ? "tap again" : "release"}`;
   setTimeout(() => $("saved").textContent = "", 2600);
 }
 
@@ -681,6 +1731,7 @@ function acctRender(st) {
   $("acct-out").style.display = signedIn ? "none" : "block";
   $("acct-in").style.display = signedIn ? "block" : "none";
   if (signedIn) $("a-who").textContent = st.email;
+  setBadge("acct-badge", signedIn ? "Signed in" : "Not signed in", signedIn ? "ok" : "");
 }
 
 async function acctStatus() {
@@ -690,58 +1741,94 @@ async function acctStatus() {
   } catch (e) {}
 }
 
-function acctCreds() {
-  const email = $("a-email").value.trim(), password = $("a-pass").value;
-  if (!email || !email.includes("@")) { acctMsg("Enter your email."); return null; }
-  if (password.length < 8) { acctMsg("Password needs 8+ characters."); return null; }
-  return {email, password};
+let acctEmail = "", acctTimer = null;
+
+function acctStep(code) {
+  $("acct-email-step").style.display = code ? "none" : "block";
+  $("acct-code-step").style.display = code ? "block" : "none";
+  if (!code) { clearInterval(acctTimer); acctMsg(""); }
 }
 
-async function acctSignIn() {
-  const c = acctCreds(); if (!c) return;
-  acctMsg("Signing in…");
-  const r = await fetch("/account/signin", {method:"POST", body: JSON.stringify(c)});
-  const d = await r.json();
-  if (!d.ok) return acctMsg(d.error || "Sign-in failed.");
-  acctMsg(d.synced === "pulled" ? "✓ signed in — settings restored, reloading…"
-                                : "✓ signed in — this Mac's settings uploaded");
-  if (d.synced === "pulled") setTimeout(() => location.reload(), 1200);
-  acctRender({signed_in: true, email: c.email});
+function acctCountdown() {
+  const btn = $("a-resend");
+  let left = 60;
+  btn.disabled = true;
+  clearInterval(acctTimer);
+  const tick = () => {
+    btn.textContent = left > 0 ? `Send a new code in ${left}s` : "Send a new code";
+    if (left-- <= 0) { btn.disabled = false; clearInterval(acctTimer); }
+  };
+  tick();
+  acctTimer = setInterval(tick, 1000);
 }
 
-async function acctSignUp() {
-  const c = acctCreds(); if (!c) return;
-  acctMsg("Creating account…");
-  const r = await fetch("/account/signup", {method:"POST", body: JSON.stringify(c)});
-  const d = await r.json();
-  if (!d.ok) return acctMsg(d.error || "Sign-up failed.");
-  if (d.needs_confirmation) return acctMsg("✓ check your email to confirm, then sign in");
-  acctMsg("✓ account created & signed in");
-  acctRender({signed_in: true, email: c.email});
+async function acctSend(again) {
+  const email = again ? acctEmail : $("a-email").value.trim();
+  if (!email || !email.includes("@")) return acctMsg("Enter your email.");
+  acctMsg(again ? "Sending a new code…" : "Sending your code…");
+  try {
+    const r = await fetch("/account/send-code", {method:"POST",
+      body: JSON.stringify({email, create: true})});
+    const d = await r.json();
+    if (!d.ok) return acctMsg(d.error || "Couldn't send the code.");
+    acctEmail = email;
+    $("a-sent").textContent = email;
+    $("a-code").value = "";
+    acctStep(true);
+    acctMsg(again ? "New code sent." : "");
+    $("a-code").focus();
+    acctCountdown();
+  } catch (e) {
+    acctMsg("Network error. Check your connection.");
+  }
 }
 
-async function acctForgot() {
-  const email = $("a-email").value.trim();
-  if (!email || !email.includes("@")) return acctMsg("Type your email above first.");
-  acctMsg("Sending reset email…");
-  const r = await fetch("/account/recover", {method:"POST", body: JSON.stringify({email})});
-  const d = await r.json();
-  acctMsg(d.ok ? "✓ reset link sent — keep Koovu running, then check your email"
-               : (d.error || "Could not send."));
+function acctCodeInput() {
+  const el = $("a-code");
+  el.value = el.value.replace(/\D/g, "").slice(0, 6);
+  if (el.value.length === 6) acctVerify();
+}
+
+async function acctVerify() {
+  const code = $("a-code").value.trim();
+  if ($("a-verify").disabled) return;
+  if (code.length !== 6) return acctMsg("Enter the 6-digit code from the email.");
+  $("a-verify").disabled = true;
+  acctMsg("Checking…");
+  try {
+    const r = await fetch("/account/verify-code", {method:"POST",
+      body: JSON.stringify({email: acctEmail, code})});
+    const d = await r.json();
+    if (!d.ok) {
+      $("a-code").value = "";
+      $("a-code").focus();
+      acctMsg(d.error || "That code didn't work. Try again.");
+    } else {
+      clearInterval(acctTimer);
+      acctMsg(d.synced === "pulled" ? "Signed in. Restoring your settings…"
+                                    : "Signed in. This Mac's settings were uploaded.");
+      if (d.synced === "pulled") setTimeout(() => location.reload(), 1200);
+      acctRender({signed_in: true, email: d.email || acctEmail});
+    }
+  } catch (e) {
+    acctMsg("Network error. Check your connection.");
+  }
+  $("a-verify").disabled = false;
 }
 
 async function acctSync() {
   acctMsg("Syncing…");
   const r = await fetch("/account/sync", {method:"POST"});
   const d = await r.json();
-  acctMsg(d.ok ? "✓ synced" : (d.error || "Sync failed."));
+  acctMsg(d.ok ? "Synced." : (d.error || "Sync failed."));
   setTimeout(() => acctMsg(""), 2500);
 }
 
 async function acctSignOut() {
   await fetch("/account/signout", {method:"POST"});
+  acctStep(false);
   acctRender({signed_in: false});
-  acctMsg("Signed out. Local settings unchanged.");
+  acctMsg("Signed out. Your settings on this Mac stay.");
 }
 
 init();

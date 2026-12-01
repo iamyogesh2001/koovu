@@ -7,7 +7,7 @@ WEB="$ROOT/website"
 DMG="$ROOT/Koovu.dmg"
 GH_USER="${GH_USER:-iamyogesh2001}"
 REPO="koovu"
-TAG="v0.5.0"
+TAG="v0.6.0"
 PROJECT_REF="kvvdscjpyvodmnuuqwul"
 
 echo "→ 1/4 Supabase (stats + waitlist + edge function)"

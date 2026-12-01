@@ -67,10 +67,14 @@ plist_set() {
 }
 plist_set LSUIElement bool true
 plist_set CFBundleDisplayName string Koovu
-plist_set CFBundleShortVersionString string 0.5.0
-plist_set CFBundleVersion string 0.5.0
+VERSION="$(sed -n 's/^APP_VERSION = "\(.*\)"$/\1/p' koovu.py)"
+[[ -n "$VERSION" ]] || { echo "APP_VERSION not found in koovu.py"; exit 1; }
+plist_set CFBundleShortVersionString string "$VERSION"
+plist_set CFBundleVersion string "$VERSION"
 plist_set NSMicrophoneUsageDescription string \
   "Koovu needs your microphone to hear your voice for dictation."
+plist_set NSSpeechRecognitionUsageDescription string \
+  "Koovu uses on-device speech recognition so your voice can stay on this Mac."
 plist_set NSAppleEventsUsageDescription string \
   "Koovu may use automation as a fallback to insert transcribed text."
 if ! plutil -extract NSMicrophoneUsageDescription raw "$PLIST" &>/dev/null; then
@@ -152,13 +156,7 @@ echo "→ stapling notarization ticket to Koovu.app"
 xcrun stapler staple dist/Koovu.app
 
 echo "→ creating Koovu.dmg (drag-to-Applications installer)"
-rm -rf build/dmg-staging Koovu.dmg
-mkdir -p build/dmg-staging
-cp -R dist/Koovu.app build/dmg-staging/
-ln -s /Applications build/dmg-staging/Applications
-hdiutil create -volname "Koovu" -srcfolder build/dmg-staging \
-  -ov -format UDZO Koovu.dmg >/dev/null
-rm -rf build/dmg-staging
+bash scripts/make-dmg.sh Koovu.dmg
 
 echo "→ notarizing + stapling Koovu.dmg"
 xcrun notarytool submit Koovu.dmg --keychain-profile "$NOTARY_PROFILE" --wait
