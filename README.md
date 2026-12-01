@@ -164,13 +164,10 @@ Koovu never takes a copy of the recording onto a Koovu server.
 
 ## Tell us what happened
 
-Yes, you can comment. GitHub keeps the conversation on the project.
+Yes, you can comment. GitHub keeps the conversation on the project. You need a free GitHub account to write, and anyone can read it.
 
-1. Open [New issue](https://github.com/iamyogesh2001/koovu/issues/new).
-2. Write what you clicked, what you expected, and what the Mac did instead.
-3. Anyone can reply under your note.
-
-That is the comment box. You do not need an account on a separate site.
+- A question, or "I got stuck on this step": open a [discussion](https://github.com/iamyogesh2001/koovu/discussions) and write it there. People reply underneath, like a comment thread.
+- Something broke: open a [new issue](https://github.com/iamyogesh2001/koovu/issues/new). Write what you clicked, what you expected, and what the Mac did instead.
 
 ## What it costs
 
